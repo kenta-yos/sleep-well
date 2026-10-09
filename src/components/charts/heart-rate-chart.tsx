@@ -1,5 +1,6 @@
 "use client";
 
+import { dayLabel } from "@/lib/date-utils";
 import {
   LineChart,
   Line,
@@ -22,6 +23,7 @@ export function HeartRateChart({ data }: { data: DataPoint[] }) {
     .filter((d) => d.avgHR != null)
     .map((d) => ({
       label: d.date.slice(5),
+      tip: dayLabel(d.date),
       avg: d.avgHR,
       min: d.minHR,
       max: d.maxHR,
@@ -64,7 +66,7 @@ export function HeartRateChart({ data }: { data: DataPoint[] }) {
                 const d = payload[0].payload;
                 return (
                   <div className="rounded-xl border border-border bg-surface shadow-sm px-3 py-2 text-xs">
-                    <p className="text-text-muted">{d.label}</p>
+                    <p className="text-text-muted">{d.tip}</p>
                     <p className="font-medium" style={{ color: "oklch(0.65 0.2 25)" }}>
                       平均: {d.avg} bpm
                     </p>

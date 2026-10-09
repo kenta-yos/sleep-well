@@ -1,6 +1,7 @@
 "use client";
 
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { dayLabel } from "@/lib/date-utils";
 import { STRESS_CATEGORIES } from "@/components/log/habits";
 
 // Told apart by lightness as well as hue, so neighbours in a stack still
@@ -24,6 +25,7 @@ interface DataPoint {
 export function StressTrendChart({ data }: { data: DataPoint[] }) {
   const chartData = data.map((d) => ({
     label: d.date.slice(5),
+    tip: dayLabel(d.date),
     total: d.stressSources ? Object.values(d.stressSources).reduce((a, b) => a + b, 0) : null,
     ...Object.fromEntries(STRESS_CATEGORIES.map((c) => [c.id, d.stressSources?.[c.id] ?? 0])),
   }));
@@ -61,7 +63,7 @@ export function StressTrendChart({ data }: { data: DataPoint[] }) {
                 const items = STRESS_CATEGORIES.filter((c) => d[c.id] > 0);
                 return (
                   <div className="rounded-xl border border-border bg-surface px-3 py-2 text-xs shadow-sm">
-                    <p className="text-text-muted">{d.label}</p>
+                    <p className="text-text-muted">{d.tip}</p>
                     {items.length === 0 ? (
                       <p>ストレスなし</p>
                     ) : (

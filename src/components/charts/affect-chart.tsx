@@ -13,6 +13,7 @@
 //
 // 2026-09 より前は I-PANAS-SF で記録しており、尺度が違うのでここには出さない。
 
+import { dayLabel } from "@/lib/date-utils";
 import { useId } from "react";
 import {
   ComposedChart,
@@ -39,6 +40,7 @@ const LIMIT = 20; // 快適度・覚醒度の理論レンジ
 
 type Row = {
   label: string;
+  tip: string;
   vitality: number;
   stability: number;
   pleasure: number;
@@ -53,6 +55,7 @@ export function AffectChart({ data }: { data: DataPoint[] }) {
       const s = d.stability as number;
       return {
         label: d.date.slice(5), // MM-DD
+        tip: dayLabel(d.date),
         vitality: v,
         stability: s,
         pleasure: v + s,
@@ -214,7 +217,7 @@ function Band({
                 const value = d[dataKey];
                 return (
                   <div className="rounded-xl border border-border bg-surface shadow-sm px-3 py-2 text-xs">
-                    <p className="mb-1 text-text-muted">{d.label}</p>
+                    <p className="mb-1 text-text-muted">{d.tip}</p>
                     <p
                       className="font-medium"
                       style={{ color: value >= 0 ? posColor : negColor }}

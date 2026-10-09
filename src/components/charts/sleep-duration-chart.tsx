@@ -1,5 +1,6 @@
 "use client";
 
+import { dayLabel } from "@/lib/date-utils";
 import {
   Bar,
   Line,
@@ -29,6 +30,7 @@ export function SleepDurationChart({ data }: { data: DataPoint[] }) {
   const chartData = data.map((d) => ({
     ...d,
     label: d.date.slice(5), // MM-DD
+    tip: dayLabel(d.date),
     deepH: +(d.deep / 60).toFixed(1),
     lightH: +(d.light / 60).toFixed(1),
     remH: +(d.rem / 60).toFixed(1),
@@ -74,7 +76,7 @@ export function SleepDurationChart({ data }: { data: DataPoint[] }) {
                 if (!d.totalMinutes && d.freshness == null) return null;
                 return (
                   <div className="rounded-xl border border-border bg-surface shadow-sm px-3 py-2 text-xs">
-                    <p className="text-text-muted">{d.label}</p>
+                    <p className="text-text-muted">{d.tip}</p>
                     {d.totalMinutes > 0 && (
                       <p className="font-medium text-primary">{formatMin(d.totalMinutes)}</p>
                     )}

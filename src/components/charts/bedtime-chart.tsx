@@ -1,5 +1,6 @@
 "use client";
 
+import { dayLabel } from "@/lib/date-utils";
 import {
   AreaChart,
   Area,
@@ -61,6 +62,7 @@ export function BedtimeChart({ data }: { data: DataPoint[] }) {
       const wakeNM = toNightMinutes(d.wakeTime)!;
       return {
         label: d.date.slice(5),
+        tip: dayLabel(d.date),
         sleepRange: [bedNM, wakeNM] as [number, number],
         bedNM,
         wakeNM,
@@ -104,7 +106,7 @@ export function BedtimeChart({ data }: { data: DataPoint[] }) {
                 const d = payload[0].payload;
                 return (
                   <div className="rounded-xl border border-border bg-surface shadow-sm px-3 py-2 text-xs">
-                    <p className="text-text-muted">{d.label}</p>
+                    <p className="text-text-muted">{d.tip}</p>
                     <p>就寝: {nightMinutesToTime(d.bedNM)}</p>
                     <p>起床: {nightMinutesToTime(d.wakeNM)}</p>
                     <p className="font-medium text-primary">

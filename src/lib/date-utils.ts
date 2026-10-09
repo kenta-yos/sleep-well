@@ -51,3 +51,11 @@ export function daysLeftInMonth(date: string): number {
   const lastDay = new Date(Date.UTC(y, m, 0)).getUTCDate();
   return lastDay - d;
 }
+
+const WEEKDAYS_JP = ["日", "月", "火", "水", "木", "金", "土"];
+
+/** "2026-10-17" → "10-17（土）". The date is already a JST calendar day. */
+export function dayLabel(date: string): string {
+  const [y, m, d] = date.split("-").map(Number);
+  return `${date.slice(5)}（${WEEKDAYS_JP[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]}）`;
+}
