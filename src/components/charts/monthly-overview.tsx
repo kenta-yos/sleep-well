@@ -326,9 +326,11 @@ function MiniChart({
       <div className="h-28">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data} margin={{ left: -20, right: 5, top: 5, bottom: 5 }}>
+            {/* Keep the newest month off the screen edge so it can be tapped. */}
             <XAxis
               dataKey="label"
               tick={{ fontSize: 10, fill: "#596178" }}
+              padding={{ left: 8, right: 24 }}
             />
             <YAxis
               tick={{ fontSize: 10, fill: "#596178" }}
