@@ -9,7 +9,7 @@ import {
   EVENT_QUESTION,
   CAUSE_QUESTION,
   ALTERNATIVE_QUESTION,
-  FUTURE_FIELDS,
+  REFLECTION_LABEL,
   explanatoryTotal,
   normalizeReflection,
   type Axis,
@@ -25,7 +25,6 @@ import { Toast, useToast } from "@/components/ui/toast";
 type Draft = {
   good: ExplanatoryEntry;
   bad: ExplanatoryEntry & { alternative: string };
-  future: NonNullable<Reflection["future"]>;
 };
 
 const emptyEntry: ExplanatoryEntry = {
@@ -40,14 +39,13 @@ function toDraft(r: Reflection | null): Draft {
   return {
     good: { ...emptyEntry, ...r?.good },
     bad: { ...emptyEntry, alternative: "", ...r?.bad },
-    future: { concern: "", worst: "", best: "", likely: "", action: "", ...r?.future },
   };
 }
 
 const inputClass =
   "w-full rounded-xl border border-border bg-background px-3 py-2 text-base text-text placeholder:text-text-muted focus:border-primary focus:outline-none";
 
-/** Night check-in step 4: one of three short exercises. Any one is enough. */
+/** Night check-in step 4: the best or the worst of the day. Either one is enough. */
 export function ReflectionForm({ date, initial }: { date: string; initial: Reflection | null }) {
   const [draft, setDraft] = useState<Draft>(() => toDraft(initial));
   const [tab, setTab] = useState<ReflectionTab>(
@@ -76,7 +74,7 @@ export function ReflectionForm({ date, initial }: { date: string; initial: Refle
     <div className="space-y-4">
       <Toast toast={toast} />
 
-      <div role="tablist" className="grid grid-cols-3 gap-1">
+      <div role="tablist" className="grid grid-cols-2 gap-1">
         {REFLECTION_TABS.map((t) => {
           const selected = t.tab === tab;
           return (
@@ -98,29 +96,12 @@ export function ReflectionForm({ date, initial }: { date: string; initial: Refle
         })}
       </div>
 
-      {tab === "future" ? (
-        <div className="space-y-3">
-          {FUTURE_FIELDS.map((f) => (
-            <Field key={f.key} label={f.question}>
-              <input
-                type="text"
-                value={draft.future[f.key]}
-                onChange={(e) =>
-                  setDraft((d) => ({ ...d, future: { ...d.future, [f.key]: e.target.value } }))
-                }
-                className={inputClass}
-              />
-            </Field>
-          ))}
-        </div>
-      ) : (
-        <ExplanatoryTab
-          kind={tab}
-          entry={draft[tab]}
-          alternative={draft.bad.alternative}
-          onChange={(patch) => setDraft((d) => ({ ...d, [tab]: { ...d[tab], ...patch } }))}
-        />
-      )}
+      <ExplanatoryTab
+        kind={tab}
+        entry={draft[tab]}
+        alternative={draft.bad.alternative}
+        onChange={(patch) => setDraft((d) => ({ ...d, [tab]: { ...d[tab], ...patch } }))}
+      />
 
       <button
         type="button"
@@ -134,7 +115,7 @@ export function ReflectionForm({ date, initial }: { date: string; initial: Refle
 
       <div className="flex items-center justify-center text-xs text-text-muted">
         <Link href="/" className="underline">
-          ふりかえりはスキップ
+          {REFLECTION_LABEL}はスキップ
         </Link>
       </div>
     </div>

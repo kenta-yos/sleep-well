@@ -2,6 +2,7 @@ import { getEffectiveToday } from "@/lib/date-utils";
 import { getDailyLogByDate } from "@/lib/db/queries";
 import { nightStepHref } from "@/lib/checkin";
 import { CheckinHeader } from "@/components/checkin/checkin-header";
+import { REFLECTION_LABEL } from "@/lib/reflection";
 import { ReflectionForm } from "./reflection-form";
 
 export default async function ReflectionPage({
@@ -21,7 +22,7 @@ export default async function ReflectionPage({
         backHref={nightStepHref("diary", date)}
         total={4}
         current={4}
-        right="ふりかえり"
+        right={REFLECTION_LABEL}
       />
       <ReflectionForm key={date} date={date} initial={log?.reflection ?? null} />
     </div>

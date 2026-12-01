@@ -1,5 +1,5 @@
 import { db } from "./index";
-import { sleepRecords, dailyLogs, aiInsights, monthlyGoals } from "./schema";
+import { sleepRecords, dailyLogs, aiInsights, monthlyGoals, worries } from "./schema";
 import type { TrendsSleep } from "./schema";
 import { eq, desc, gte, lte, and, sql } from "drizzle-orm";
 
@@ -55,6 +55,7 @@ export async function getTrendsData() {
       intenseFocus: dailyLogs.intenseFocus,
       reading: dailyLogs.reading,
       lateMeal: dailyLogs.lateMeal,
+      reflection: dailyLogs.reflection,
     })
     .from(dailyLogs)
     .orderBy(dailyLogs.date);
@@ -172,4 +173,24 @@ export async function getMonthlyGoals(month: string): Promise<string[]> {
     .from(monthlyGoals)
     .where(eq(monthlyGoals.month, month));
   return row?.goals ?? [];
+}
+
+// 心配ごと
+/** Newest first. */
+export async function getWorries() {
+  return db.select().from(worries).orderBy(desc(worries.writtenOn), desc(worries.id));
+}
+
+export async function getWorry(id: number) {
+  const [row] = await db.select().from(worries).where(eq(worries.id, id));
+  return row ?? null;
+}
+
+/** Worries whose check day has come and that have not been checked yet. */
+export async function getDueWorries(today: string) {
+  return db
+    .select()
+    .from(worries)
+    .where(and(lte(worries.checkOn, today), sql`${worries.happened} is null`))
+    .orderBy(worries.checkOn, worries.id);
 }

@@ -1,5 +1,5 @@
 import type { DailyLog } from "@/lib/db/schema";
-import { hasReflection } from "@/lib/reflection";
+import { hasReflection, REFLECTION_LABEL } from "@/lib/reflection";
 
 export type CheckinWindow = "morning" | "night" | null;
 
@@ -16,7 +16,7 @@ export const NIGHT_STEPS: { step: NightStep; label: string; path: string }[] = [
   { step: "mood", label: "気分", path: "/log/mood" },
   { step: "stress", label: "ストレス・習慣", path: "/log/stress" },
   { step: "diary", label: "日記", path: "/log/evening" },
-  { step: "reflection", label: "ふりかえり", path: "/log/reflection" },
+  { step: "reflection", label: REFLECTION_LABEL, path: "/log/reflection" },
 ];
 
 /**

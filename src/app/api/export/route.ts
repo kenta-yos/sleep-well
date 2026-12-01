@@ -1,23 +1,39 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { sleepRecords, dailyLogs } from "@/lib/db/schema";
+import { sleepRecords, dailyLogs, worries } from "@/lib/db/schema";
 import { asc, gte, lte, and } from "drizzle-orm";
 import {
   AXES,
   EVENT_QUESTION,
   CAUSE_QUESTION,
   ALTERNATIVE_QUESTION,
-  FUTURE_FIELDS,
+  REFLECTION_LABEL,
   explanatoryTotal,
   normalizeReflection,
   type Reflection,
 } from "@/lib/reflection";
+import { WORRY_FIELDS, WORRIES_LABEL, comparedLabel } from "@/lib/worries";
+import type { Worry } from "@/lib/db/schema";
 
-/** 「ふりかえり」 lines for one day, or none when nothing was written. */
+/** One worry written that day, with its outcome once checked. */
+function worryLines(w: Worry): string[] {
+  const lines = [`${WORRIES_LABEL}:`];
+  for (const f of WORRY_FIELDS) if (w[f.key]) lines.push(`  ${f.short}: ${w[f.key]}`);
+  lines.push(`  最悪の場合が起こる確率: ${w.worstChance}% / 検証する日: ${w.checkOn}`);
+  if (w.happened != null) {
+    lines.push(
+      `  検証（${w.checkedOn ?? "—"}）: 最悪の場合は${w.happened ? "起きた" : "起きなかった"} / 予想より${comparedLabel(w.compared)}`
+    );
+    if (w.actual) lines.push(`  実際どうなった: ${w.actual}`);
+  }
+  return lines;
+}
+
+/** 楽観トレーニング lines for one day, or none when nothing was written. */
 function reflectionLines(raw: Reflection | null): string[] {
   const r = normalizeReflection(raw);
   if (!r) return [];
-  const lines = ["ふりかえり:"];
+  const lines = [`${REFLECTION_LABEL}:`];
   for (const key of ["good", "bad"] as const) {
     const e = r[key];
     if (!e) continue;
@@ -26,12 +42,6 @@ function reflectionLines(raw: Reflection | null): string[] {
     const scores = AXES.map((a) => `${a[key][1]}${e[a.axis] ?? "-"}`).join(" / ");
     lines.push(`  評価（5=楽観的）: ${scores} / 合計${explanatoryTotal(e) ?? "-"}/15`);
     if (key === "bad" && r.bad?.alternative) lines.push(`  ${ALTERNATIVE_QUESTION} ${r.bad.alternative}`);
-  }
-  if (r.future) {
-    lines.push("- 未来のこと");
-    for (const f of FUTURE_FIELDS) {
-      if (r.future[f.key]) lines.push(`  ${f.question} ${r.future[f.key]}`);
-    }
   }
   return lines;
 }
@@ -100,8 +110,28 @@ export async function GET(req: NextRequest) {
     .where(logWhere)
     .orderBy(asc(dailyLogs.date));
 
+  const worryWhere =
+    from && to
+      ? and(gte(worries.writtenOn, from), lte(worries.writtenOn, to))
+      : from
+        ? gte(worries.writtenOn, from)
+        : to
+          ? lte(worries.writtenOn, to)
+          : undefined;
+  const worryRows = await db
+    .select()
+    .from(worries)
+    .where(worryWhere)
+    .orderBy(asc(worries.writtenOn), asc(worries.id));
+  const worryMap = new Map<string, Worry[]>();
+  for (const w of worryRows) worryMap.set(w.writtenOn, [...(worryMap.get(w.writtenOn) ?? []), w]);
+
   const logMap = new Map(logs.map((l) => [l.date, l]));
-  const allDates = new Set([...sleep.map((s) => s.date), ...logs.map((l) => l.date)]);
+  const allDates = new Set([
+    ...sleep.map((s) => s.date),
+    ...logs.map((l) => l.date),
+    ...worryRows.map((w) => w.writtenOn),
+  ]);
   const sortedDates = [...allDates].sort();
 
   const sleepMap = new Map(sleep.map((s) => [s.date, s]));
@@ -145,6 +175,8 @@ export async function GET(req: NextRequest) {
       if (l.note) lines.push(`日記: ${l.note}`);
       lines.push(...reflectionLines(l.reflection));
     }
+
+    for (const w of worryMap.get(date) ?? []) lines.push(...worryLines(w));
 
     lines.push("");
   }

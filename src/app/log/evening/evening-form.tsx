@@ -190,7 +190,7 @@ export function DiaryForm({
           className="flex min-h-[48px] items-center gap-2 rounded-2xl bg-primary px-7 text-[15px] font-bold text-white transition-colors hover:bg-primary-hover disabled:opacity-60"
         >
           {finishing && <Spinner className="text-white" />}
-          次へ（ふりかえり）
+          次へ（楽観トレーニング）
         </button>
       </div>
     </div>

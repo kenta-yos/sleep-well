@@ -9,6 +9,7 @@ import {
   serial,
   boolean,
   uniqueIndex,
+  index,
 } from "drizzle-orm/pg-core";
 
 export const sleepRecords = pgTable(
@@ -56,7 +57,7 @@ export const dailyLogs = pgTable(
     panasAnswers: json("panas_answers"),
     panasPositive: integer("panas_positive"),
     panasNegative: integer("panas_negative"),
-    // 夜のふりかえり（2026-12〜）。形は src/lib/reflection.ts の Reflection。
+    // 夜の楽観トレーニング（2026-12〜）。形は src/lib/reflection.ts の Reflection。
     reflection: json("reflection").$type<Reflection>(),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow(),
@@ -91,7 +92,31 @@ export const monthlyGoals = pgTable(
   (table) => [uniqueIndex("monthly_goals_month_idx").on(table.month)]
 );
 
+// 心配ごと（2026-12〜）。src/lib/worries.ts を参照。結果の列は検証するまで null。
+export const worries = pgTable(
+  "worries",
+  {
+    id: serial("id").primaryKey(),
+    writtenOn: date("written_on").notNull(),
+    concern: text("concern").notNull().default(""),
+    worst: text("worst").notNull().default(""),
+    best: text("best").notNull().default(""),
+    likely: text("likely").notNull().default(""),
+    action: text("action").notNull().default(""),
+    worstChance: integer("worst_chance").notNull(), // 0-100, steps of 10
+    checkOn: date("check_on").notNull(),
+    happened: boolean("happened"),
+    compared: text("compared"), // better | same | worse
+    actual: text("actual"),
+    checkedOn: date("checked_on"),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow(),
+  },
+  (table) => [index("worries_check_on_idx").on(table.checkOn)]
+);
+
 // Types
+export type Worry = typeof worries.$inferSelect;
 export type SleepRecord = typeof sleepRecords.$inferSelect;
 export type NewSleepRecord = typeof sleepRecords.$inferInsert;
 export type DailyLog = typeof dailyLogs.$inferSelect;
@@ -129,4 +154,5 @@ export type TrendsLog = Pick<
   | "intenseFocus"
   | "reading"
   | "lateMeal"
+  | "reflection"
 >;

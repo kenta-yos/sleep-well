@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 /** Check-ins are focused flows with their own back and close buttons. */
-const CHECKIN_PATHS = ["/log/morning", "/log/mood", "/log/stress", "/log/evening", "/log/reflection"];
+const CHECKIN_PATHS = ["/log/morning", "/log/mood", "/log/stress", "/log/evening", "/log/reflection", "/worries/new"];
 
 /** Everything under ふりかえり: the calendar, a day's page, graphs and the monthly summary. */
 function isReview(pathname: string) {
@@ -25,11 +25,12 @@ export function BottomNav() {
   const items = [
     { href: "/", label: "ホーム", icon: HomeIcon, active: pathname === "/" },
     { href: "/trends", label: "ふりかえり", icon: CalendarIcon, active: isReview(pathname) },
+    { href: "/worries", label: "心配ごと", icon: WorryIcon, active: pathname.startsWith("/worries") },
   ];
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-border bg-surface/95 backdrop-blur-md">
-      <div className="mx-auto grid max-w-lg grid-cols-2 pb-[env(safe-area-inset-bottom)]">
+      <div className="mx-auto grid max-w-lg grid-cols-3 pb-[env(safe-area-inset-bottom)]">
         {items.map(({ href, label, icon: Icon, active }) => (
           <Link
             key={href}
@@ -60,6 +61,16 @@ function CalendarIcon({ className }: { className?: string }) {
     <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
       <rect x="3" y="5" width="18" height="16" rx="2" />
       <path d="M3 10h18M8 3v4M16 3v4" />
+    </svg>
+  );
+}
+
+/** A thought bubble. */
+function WorryIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M7 16a4 4 0 0 1-.6-7.95A5.5 5.5 0 0 1 17 7.5a4.25 4.25 0 0 1 .5 8.5z" />
+      <circle cx="7" cy="20" r="1.2" />
     </svg>
   );
 }

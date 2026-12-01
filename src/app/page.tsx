@@ -12,7 +12,9 @@ import {
   getDailyLogByDate,
   getSleepRecordCount,
   getMonthlyGoals,
+  getDueWorries,
 } from "@/lib/db/queries";
+import { shortDate } from "@/lib/worries";
 import { timestampToTime } from "@/lib/sleep-utils";
 import {
   checkinWindow,
@@ -23,7 +25,7 @@ import {
 } from "@/lib/checkin";
 import { SleepStageBar } from "@/components/wizard/sleep-stage-bar";
 import { GoalsCard, GoalsEditor } from "@/components/log/monthly-goals";
-import type { DailyLog, SleepRecord } from "@/lib/db/schema";
+import type { DailyLog, SleepRecord, Worry } from "@/lib/db/schema";
 
 function monthsAgo(date: string, months: number): string {
   const [y, m, d] = date.split("-").map(Number);
@@ -61,7 +63,7 @@ export default async function HomePage() {
   const thisMonth = monthStart(today);
   const nextMonth = daysLeftInMonth(today) < 3 ? nextMonthStart(today) : null;
 
-  const [sleep, log, totalCount, goals, nextGoals, past1, past3, past6] = await Promise.all([
+  const [sleep, log, totalCount, goals, nextGoals, past1, past3, past6, dueWorries] = await Promise.all([
     getSleepRecordByDate(today),
     getDailyLogByDate(today),
     getSleepRecordCount(),
@@ -70,6 +72,7 @@ export default async function HomePage() {
     getDailyLogByDate(oneMonthAgo),
     getDailyLogByDate(threeMonthsAgo),
     getDailyLogByDate(sixMonthsAgo),
+    getDueWorries(today),
   ]);
 
   if (totalCount === 0) {
@@ -130,6 +133,7 @@ export default async function HomePage() {
 
       {showMorning && <MorningCard date={today} />}
       {showNight && <NightCard date={today} progress={night} />}
+      {dueWorries.length > 0 && <DueWorriesCard worries={dueWorries} />}
 
       <GoalsCard
         key={thisMonth}
@@ -239,6 +243,35 @@ function NightCard({
       >
         {started ? "つづきから" : "はじめる"}
       </Link>
+    </div>
+  );
+}
+
+/** Worries whose check day has come. Shown until each one is answered. */
+function DueWorriesCard({ worries }: { worries: Worry[] }) {
+  return (
+    <div className="flex flex-col gap-2 rounded-2xl border border-primary/40 bg-surface p-4">
+      <span className="text-base font-bold">検証する日です</span>
+      <ul className="space-y-1.5">
+        {worries.map((w) => (
+          <li key={w.id}>
+            <Link
+              href={`/worries/${w.id}`}
+              className="flex items-center gap-3 rounded-xl bg-background px-3 py-2.5"
+            >
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm">{w.concern || w.worst || "（未記入）"}</span>
+                <span className="block text-[11px] text-text-muted">
+                  {shortDate(w.writtenOn)} に記録・確率 {w.worstChance}%
+                </span>
+              </span>
+              <svg className="h-4 w-4 shrink-0 text-text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} strokeLinecap="round">
+                <path d="m9 5 7 7-7 7" />
+              </svg>
+            </Link>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
