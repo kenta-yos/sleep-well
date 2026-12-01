@@ -12,6 +12,7 @@ import {
 import { saveWorryOutcome } from "@/actions/worry-actions";
 import { Spinner } from "@/components/ui/spinner";
 import { Toast, useToast } from "@/components/ui/toast";
+import { AutoTextarea } from "@/components/ui/auto-textarea";
 
 const choiceClass = (selected: boolean) =>
   `h-10 rounded-[10px] text-sm transition-colors ${
@@ -85,8 +86,7 @@ export function OutcomeForm({ id }: { id: number }) {
 
       <label className="block space-y-1.5">
         <span className="block text-sm">{ACTUAL_QUESTION}</span>
-        <input
-          type="text"
+        <AutoTextarea
           value={actual}
           onChange={(e) => setActual(e.target.value)}
           className="w-full rounded-xl border border-border bg-background px-3 py-2 text-base text-text focus:border-primary focus:outline-none"

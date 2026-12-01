@@ -16,15 +16,18 @@ import { WORRY_FIELDS, WORRIES_LABEL, comparedLabel } from "@/lib/worries";
 import type { Worry } from "@/lib/db/schema";
 
 /** One worry written that day, with its outcome once checked. */
+/** Indent the lines after the first so a multi-line answer stays in its item. */
+const indent = (s: string) => s.replace(/\n/g, "\n    ");
+
 function worryLines(w: Worry): string[] {
   const lines = [`${WORRIES_LABEL}:`];
-  for (const f of WORRY_FIELDS) if (w[f.key]) lines.push(`  ${f.short}: ${w[f.key]}`);
+  for (const f of WORRY_FIELDS) if (w[f.key]) lines.push(`  ${f.short}: ${indent(w[f.key])}`);
   lines.push(`  最悪の場合が起こる確率: ${w.worstChance}% / 検証する日: ${w.checkOn}`);
   if (w.happened != null) {
     lines.push(
       `  検証（${w.checkedOn ?? "—"}）: 最悪の場合は${w.happened ? "起きた" : "起きなかった"} / 予想より${comparedLabel(w.compared)}`
     );
-    if (w.actual) lines.push(`  実際どうなった: ${w.actual}`);
+    if (w.actual) lines.push(`  実際どうなった: ${indent(w.actual)}`);
   }
   return lines;
 }

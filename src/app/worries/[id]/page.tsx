@@ -44,7 +44,7 @@ export default async function WorryPage({ params }: { params: Promise<{ id: stri
       <div className="space-y-1">
         <h1 className="text-lg font-bold leading-snug">{worry.concern || "（未記入）"}</h1>
         {worry.reason && (
-          <p className="text-sm text-text-muted">
+          <p className="whitespace-pre-wrap text-sm text-text-muted">
             {byKey.reason}：{worry.reason}
           </p>
         )}
@@ -112,7 +112,7 @@ function Compare({
       <div className="space-y-1 p-3">
         <p className="text-[11px] text-text-muted">心配していたとき・{label}</p>
         {then !== null ? (
-          <p className="text-sm">{then || "（未記入）"}</p>
+          <p className="whitespace-pre-wrap text-sm">{then || "（未記入）"}</p>
         ) : (
           <p className="text-sm text-text-muted">—</p>
         )}
@@ -120,7 +120,7 @@ function Compare({
       </div>
       <div className="space-y-1 border-l border-border bg-primary-soft/40 p-3">
         <p className="text-[11px] text-text-muted">検証・{nowLabel}</p>
-        <p className={`text-sm ${now ? "font-bold" : "text-text-muted"}`}>{now ?? "まだ"}</p>
+        <p className={`whitespace-pre-wrap text-sm ${now ? "font-bold" : "text-text-muted"}`}>{now ?? "まだ"}</p>
       </div>
     </div>
   );
@@ -130,7 +130,7 @@ function Line({ label, value }: { label: string; value: string }) {
   return (
     <div>
       <p className="text-[11px] text-text-muted">{label}</p>
-      <p className="text-sm">{value || "（未記入）"}</p>
+      <p className="whitespace-pre-wrap text-sm">{value || "（未記入）"}</p>
     </div>
   );
 }

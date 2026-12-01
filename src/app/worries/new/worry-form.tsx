@@ -12,6 +12,7 @@ import {
 import { createWorry } from "@/actions/worry-actions";
 import { Spinner } from "@/components/ui/spinner";
 import { Toast, useToast } from "@/components/ui/toast";
+import { AutoTextarea } from "@/components/ui/auto-textarea";
 
 const inputClass =
   "w-full rounded-xl border border-border bg-background px-3 py-2 text-base text-text placeholder:text-text-muted focus:border-primary focus:outline-none";
@@ -59,12 +60,21 @@ export function WorryForm({ minCheckOn }: { minCheckOn: string }) {
       {WORRY_FIELDS.map((f) => (
         <label key={f.key} className="block space-y-1.5">
           <span className="block text-sm">{f.question}</span>
-          <input
-            type="text"
-            value={text[f.key]}
-            onChange={(e) => setText((t) => ({ ...t, [f.key]: e.target.value }))}
-            className={inputClass}
-          />
+          {/* The concern is the worry's title, so it stays one line. */}
+          {f.key === "concern" ? (
+            <input
+              type="text"
+              value={text[f.key]}
+              onChange={(e) => setText((t) => ({ ...t, [f.key]: e.target.value }))}
+              className={inputClass}
+            />
+          ) : (
+            <AutoTextarea
+              value={text[f.key]}
+              onChange={(e) => setText((t) => ({ ...t, [f.key]: e.target.value }))}
+              className={inputClass}
+            />
+          )}
         </label>
       ))}
 
