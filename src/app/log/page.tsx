@@ -370,7 +370,7 @@ async function DayView({ date, today }: { date: string; today: string }) {
       />
 
       {hasNight && (
-        <div className="flex justify-center gap-2 border-t border-border pt-3">
+        <div className="flex flex-col items-center gap-1 border-t border-border pt-3">
           {hasMood && (
             <ConfirmButton
               label="気分の記録を消す"
@@ -398,7 +398,7 @@ function ReflectionSection({ date, reflection }: { date: string; reflection: Ref
     <section className="space-y-2">
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-bold">{REFLECTION_LABEL}</h2>
-        <Link href={`/log/reflection?date=${date}`} className="text-xs text-primary">
+        <Link href={`/log/reflection?date=${date}&from=day`} className="text-xs text-primary">
           {r ? "直す" : "書く"}
         </Link>
       </div>

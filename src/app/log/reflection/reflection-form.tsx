@@ -48,7 +48,16 @@ const inputClass =
   "w-full rounded-xl border border-border bg-background px-3 py-2 text-base text-text placeholder:text-text-muted/60 focus:border-primary focus:outline-none";
 
 /** Night check-in step 4: the best or the worst of the day. Either one is enough. */
-export function ReflectionForm({ date, initial }: { date: string; initial: Reflection | null }) {
+export function ReflectionForm({
+  date,
+  initial,
+  doneHref,
+}: {
+  date: string;
+  initial: Reflection | null;
+  /** Where finishing or skipping goes: home, or the day's page it was opened from. */
+  doneHref: string;
+}) {
   const [draft, setDraft] = useState<Draft>(() => toDraft(initial));
   const [tab, setTab] = useState<ReflectionTab>(
     () => REFLECTION_TABS.find((t) => initial?.[t.tab])?.tab ?? "good"
@@ -67,7 +76,7 @@ export function ReflectionForm({ date, initial }: { date: string; initial: Refle
         showToast("保存に失敗しました", "error");
         return;
       }
-      router.push("/");
+      router.push(doneHref);
       router.refresh();
     });
   }
@@ -116,7 +125,7 @@ export function ReflectionForm({ date, initial }: { date: string; initial: Refle
       </button>
 
       <div className="flex items-center justify-center text-xs text-text-muted">
-        <Link href="/" className="underline">
+        <Link href={doneHref} className="underline">
           {REFLECTION_LABEL}はスキップ
         </Link>
       </div>
