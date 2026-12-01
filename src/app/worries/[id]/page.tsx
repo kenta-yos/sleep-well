@@ -62,6 +62,10 @@ export default async function WorryPage({ params }: { params: Promise<{ id: stri
 
       {/* What was expected and what happened, row by row. */}
       <div className="space-y-2">
+        <div className="grid grid-cols-2 px-3 text-xs font-medium text-text-muted">
+          <p>心配していたとき</p>
+          <p className="pl-3">検証</p>
+        </div>
         <Compare
           label={byKey.worst}
           then={worry.worst}
@@ -75,12 +79,13 @@ export default async function WorryPage({ params }: { params: Promise<{ id: stri
           now={checked ? worry.actual || "（未記入）" : null}
           nowLabel={ACTUAL_QUESTION}
         />
-        <Compare
-          label="予想と比べて"
-          then={null}
-          now={checked ? comparedLabel(worry.compared) : null}
-          nowLabel={COMPARED_QUESTION}
-        />
+        {/* Weighs the whole expectation, so it has nothing to sit beside. */}
+        <div className="space-y-1 rounded-2xl border border-border bg-primary-soft/40 p-3">
+          <p className="text-[11px] text-text-muted">{COMPARED_QUESTION}</p>
+          <p className={`text-sm ${checked ? "font-bold" : "text-text-muted"}`}>
+            {checked ? comparedLabel(worry.compared) : "まだ"}
+          </p>
+        </div>
       </div>
 
       <div className="space-y-2 rounded-2xl border border-border bg-surface p-4">
@@ -118,7 +123,7 @@ function Compare({
   nowLabel,
 }: {
   label: string;
-  then: string | null;
+  then: string;
   thenNote?: string;
   now: string | null;
   nowLabel: string;
@@ -126,16 +131,12 @@ function Compare({
   return (
     <div className="grid grid-cols-2 overflow-hidden rounded-2xl border border-border bg-surface">
       <div className="space-y-1 p-3">
-        <p className="text-[11px] text-text-muted">心配していたとき・{label}</p>
-        {then !== null ? (
-          <p className="whitespace-pre-wrap text-sm">{then || "（未記入）"}</p>
-        ) : (
-          <p className="text-sm text-text-muted">—</p>
-        )}
+        <p className="text-[11px] text-text-muted">{label}</p>
+        <p className="whitespace-pre-wrap text-sm">{then || "（未記入）"}</p>
         {thenNote && <p className="text-[11px] font-medium tabular-nums">{thenNote}</p>}
       </div>
       <div className="space-y-1 border-l border-border bg-primary-soft/40 p-3">
-        <p className="text-[11px] text-text-muted">検証・{nowLabel}</p>
+        <p className="text-[11px] text-text-muted">{nowLabel}</p>
         <p className={`whitespace-pre-wrap text-sm ${now ? "font-bold" : "text-text-muted"}`}>{now ?? "まだ"}</p>
       </div>
     </div>
