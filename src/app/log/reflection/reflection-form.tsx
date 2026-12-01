@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { AutoTextarea } from "@/components/ui/auto-textarea";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -146,8 +147,7 @@ function ExplanatoryTab({
         />
       </Field>
       <Field label={CAUSE_QUESTION}>
-        <input
-          type="text"
+        <AutoTextarea
           value={entry.cause}
           onChange={(e) => onChange({ cause: e.target.value })}
           className={inputClass}
@@ -168,8 +168,7 @@ function ExplanatoryTab({
 
       {kind === "bad" && (
         <Field label={ALTERNATIVE_QUESTION}>
-          <input
-            type="text"
+          <AutoTextarea
             value={alternative}
             onChange={(e) => onChange({ alternative: e.target.value })}
             className={inputClass}
