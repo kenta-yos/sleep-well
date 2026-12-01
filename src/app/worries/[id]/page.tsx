@@ -11,6 +11,7 @@ import {
   shortDate,
 } from "@/lib/worries";
 import { OutcomeForm } from "./outcome-form";
+import { CheckedFooter, DeleteWorry } from "./worry-actions";
 
 export const dynamic = "force-dynamic";
 
@@ -36,9 +37,18 @@ export default async function WorryPage({ params }: { params: Promise<{ id: stri
             <path d="M15 19 8 12l7-7" />
           </svg>
         </Link>
-        <p className="text-[13px] text-text-muted">
+        <p className="min-w-0 flex-1 text-[13px] text-text-muted">
           {shortDate(worry.writtenOn)} に記録・{shortDate(worry.checkOn)} に検証
         </p>
+        {/* What was expected can be rewritten only until the outcome is in. */}
+        {!checked && (
+          <Link
+            href={`/worries/${worry.id}/edit`}
+            className="flex min-h-[36px] shrink-0 items-center rounded-full border border-border px-3 text-xs text-text-muted"
+          >
+            直す
+          </Link>
+        )}
       </div>
 
       <div className="space-y-1">
@@ -80,9 +90,13 @@ export default async function WorryPage({ params }: { params: Promise<{ id: stri
       </div>
 
       {checked ? (
-        <p className="text-center text-[11px] text-text-muted">
-          {worry.checkedOn ? `${shortDate(worry.checkedOn)} に検証しました` : "検証済み"}
-        </p>
+        <CheckedFooter
+          id={worry.id}
+          checkedLabel={worry.checkedOn ? `${shortDate(worry.checkedOn)} に検証しました` : "検証済み"}
+          happened={worry.happened!}
+          compared={worry.compared}
+          actual={worry.actual ?? ""}
+        />
       ) : due ? (
         <OutcomeForm id={worry.id} />
       ) : (
@@ -90,6 +104,8 @@ export default async function WorryPage({ params }: { params: Promise<{ id: stri
           {shortDate(worry.checkOn)} になったら、ここで結果を記録します
         </p>
       )}
+
+      <DeleteWorry id={worry.id} />
     </div>
   );
 }

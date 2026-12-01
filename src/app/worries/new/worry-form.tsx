@@ -9,7 +9,7 @@ import {
   CHANCES,
   type WorryText,
 } from "@/lib/worries";
-import { createWorry } from "@/actions/worry-actions";
+import { createWorry, updateWorry } from "@/actions/worry-actions";
 import { Spinner } from "@/components/ui/spinner";
 import { Toast, useToast } from "@/components/ui/toast";
 import { AutoTextarea } from "@/components/ui/auto-textarea";
@@ -17,17 +17,31 @@ import { AutoTextarea } from "@/components/ui/auto-textarea";
 const inputClass =
   "w-full rounded-xl border border-border bg-background px-3 py-2 text-base text-text placeholder:text-text-muted focus:border-primary focus:outline-none";
 
-export function WorryForm({ minCheckOn }: { minCheckOn: string }) {
+export type WorryDraft = WorryText & { worstChance: number; checkOn: string };
+
+/**
+ * Writes a new worry, or edits one that has not been checked yet (pass `id`
+ * and `initial`). An edit may keep its check day even once it has come.
+ */
+export function WorryForm({
+  minCheckOn,
+  id,
+  initial,
+}: {
+  minCheckOn: string;
+  id?: number;
+  initial?: WorryDraft;
+}) {
   const [text, setText] = useState<WorryText>({
-    concern: "",
-    reason: "",
-    worst: "",
-    best: "",
-    likely: "",
-    action: "",
+    concern: initial?.concern ?? "",
+    reason: initial?.reason ?? "",
+    worst: initial?.worst ?? "",
+    best: initial?.best ?? "",
+    likely: initial?.likely ?? "",
+    action: initial?.action ?? "",
   });
-  const [chance, setChance] = useState<number | null>(null);
-  const [checkOn, setCheckOn] = useState("");
+  const [chance, setChance] = useState<number | null>(initial?.worstChance ?? null);
+  const [checkOn, setCheckOn] = useState(initial?.checkOn ?? "");
   const [isPending, startTransition] = useTransition();
   const { toast, showToast } = useToast();
   const router = useRouter();
@@ -36,19 +50,21 @@ export function WorryForm({ minCheckOn }: { minCheckOn: string }) {
   const missing = [
     !written && "内容",
     chance == null && "確率",
-    !(checkOn && checkOn >= minCheckOn) && "検証する日",
+    !(checkOn && (checkOn >= minCheckOn || checkOn === initial?.checkOn)) && "検証する日",
   ].filter(Boolean) as string[];
 
   function save() {
     if (missing.length || chance == null) return;
     startTransition(async () => {
       try {
-        await createWorry({ ...text, worstChance: chance, checkOn });
+        const data = { ...text, worstChance: chance, checkOn };
+        if (id != null) await updateWorry(id, data);
+        else await createWorry(data);
       } catch {
         showToast("保存に失敗しました", "error");
         return;
       }
-      router.push("/worries");
+      router.push(id != null ? `/worries/${id}` : "/worries");
       router.refresh();
     });
   }
@@ -120,7 +136,7 @@ export function WorryForm({ minCheckOn }: { minCheckOn: string }) {
         className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-primary text-base font-bold text-white transition-colors hover:bg-primary-hover disabled:opacity-40"
       >
         {isPending && <Spinner className="text-white" />}
-        {missing.length ? `あと：${missing.join("・")}` : "記録する"}
+        {missing.length ? `あと：${missing.join("・")}` : id != null ? "保存する" : "記録する"}
       </button>
     </div>
   );

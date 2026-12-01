@@ -21,11 +21,22 @@ const choiceClass = (selected: boolean) =>
       : "border border-border bg-surface text-text-muted"
   }`;
 
-/** The check-day questions from the Worry Outcome Journal. */
-export function OutcomeForm({ id }: { id: number }) {
-  const [happened, setHappened] = useState<boolean | null>(null);
-  const [compared, setCompared] = useState<Compared | null>(null);
-  const [actual, setActual] = useState("");
+/**
+ * The check-day questions from the Worry Outcome Journal. With `initial` it
+ * rewrites an outcome already recorded, and `onDone` closes it again.
+ */
+export function OutcomeForm({
+  id,
+  initial,
+  onDone,
+}: {
+  id: number;
+  initial?: { happened: boolean; compared: Compared; actual: string };
+  onDone?: () => void;
+}) {
+  const [happened, setHappened] = useState<boolean | null>(initial?.happened ?? null);
+  const [compared, setCompared] = useState<Compared | null>(initial?.compared ?? null);
+  const [actual, setActual] = useState(initial?.actual ?? "");
   const [isPending, startTransition] = useTransition();
   const { toast, showToast } = useToast();
   const router = useRouter();
@@ -41,6 +52,7 @@ export function OutcomeForm({ id }: { id: number }) {
         showToast("保存に失敗しました", "error");
         return;
       }
+      onDone?.();
       router.refresh();
     });
   }
@@ -48,7 +60,7 @@ export function OutcomeForm({ id }: { id: number }) {
   return (
     <div className="space-y-4 rounded-2xl border border-primary/40 p-4">
       <Toast toast={toast} />
-      <p className="text-sm font-bold">検証する日です</p>
+      <p className="text-sm font-bold">{initial ? "結果を直す" : "検証する日です"}</p>
 
       <div className="space-y-1.5">
         <p className="text-sm">{HAPPENED_QUESTION}</p>
@@ -100,8 +112,17 @@ export function OutcomeForm({ id }: { id: number }) {
         className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-primary text-base font-bold text-white transition-colors hover:bg-primary-hover disabled:opacity-40"
       >
         {isPending && <Spinner className="text-white" />}
-        結果を記録する
+        {initial ? "保存する" : "結果を記録する"}
       </button>
+      {onDone && (
+        <button
+          type="button"
+          onClick={onDone}
+          className="min-h-[44px] w-full text-sm text-text-muted"
+        >
+          やめる
+        </button>
+      )}
     </div>
   );
 }

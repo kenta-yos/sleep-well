@@ -21,6 +21,7 @@ export function BottomNav() {
 
   if (pathname === "/login") return null;
   if (CHECKIN_PATHS.some((p) => pathname.startsWith(p))) return null;
+  if (/^\/worries\/\d+\/edit/.test(pathname)) return null;
 
   const items = [
     { href: "/", label: "ホーム", icon: HomeIcon, active: pathname === "/" },
