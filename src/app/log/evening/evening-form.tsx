@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { saveDiary } from "@/actions/log-actions";
-import { nightStepHref } from "@/lib/checkin";
+import { nightStepHref, nextNightStep } from "@/lib/checkin";
 import { CheckinHeader } from "@/components/checkin/checkin-header";
 import { Spinner } from "@/components/ui/spinner";
 
@@ -117,7 +117,8 @@ export function DiaryForm({
       saveState === "idle" || saveState === "saved" ? true : await persist(latest.current);
     setFinishing(false);
     if (!ok) return;
-    router.push("/");
+    const next = nextNightStep("diary");
+    router.push(next ? nightStepHref(next, date) : "/");
     router.refresh();
   }
 
@@ -125,7 +126,7 @@ export function DiaryForm({
     <div className="flex min-h-[calc(100dvh-8rem)] flex-col gap-3">
       <CheckinHeader
         backHref={nightStepHref("stress", date)}
-        total={3}
+        total={4}
         current={3}
         right={<SaveStatus state={saveState} />}
       />
@@ -189,7 +190,7 @@ export function DiaryForm({
           className="flex min-h-[48px] items-center gap-2 rounded-2xl bg-primary px-7 text-[15px] font-bold text-white transition-colors hover:bg-primary-hover disabled:opacity-60"
         >
           {finishing && <Spinner className="text-white" />}
-          おやすみ
+          次へ（ふりかえり）
         </button>
       </div>
     </div>

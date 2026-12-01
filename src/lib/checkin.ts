@@ -1,4 +1,5 @@
 import type { DailyLog } from "@/lib/db/schema";
+import { hasReflection } from "@/lib/reflection";
 
 export type CheckinWindow = "morning" | "night" | null;
 
@@ -9,12 +10,13 @@ export function checkinWindow(jstHour: number): CheckinWindow {
   return null;
 }
 
-export type NightStep = "mood" | "stress" | "diary";
+export type NightStep = "mood" | "stress" | "diary" | "reflection";
 
 export const NIGHT_STEPS: { step: NightStep; label: string; path: string }[] = [
   { step: "mood", label: "気分", path: "/log/mood" },
   { step: "stress", label: "ストレス・習慣", path: "/log/stress" },
   { step: "diary", label: "日記", path: "/log/evening" },
+  { step: "reflection", label: "ふりかえり", path: "/log/reflection" },
 ];
 
 /**
@@ -26,6 +28,7 @@ export function nightProgress(log: DailyLog | null): Record<NightStep, boolean> 
     mood: log?.tdmsVitality != null || log?.panasPositive != null,
     stress: log?.stressSources != null,
     diary: !!log?.note?.trim(),
+    reflection: hasReflection(log?.reflection ?? null),
   };
 }
 

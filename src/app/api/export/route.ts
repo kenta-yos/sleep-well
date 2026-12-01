@@ -2,6 +2,39 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { sleepRecords, dailyLogs } from "@/lib/db/schema";
 import { asc, gte, lte, and } from "drizzle-orm";
+import {
+  AXES,
+  EVENT_QUESTION,
+  CAUSE_QUESTION,
+  ALTERNATIVE_QUESTION,
+  FUTURE_FIELDS,
+  explanatoryTotal,
+  normalizeReflection,
+  type Reflection,
+} from "@/lib/reflection";
+
+/** 「ふりかえり」 lines for one day, or none when nothing was written. */
+function reflectionLines(raw: Reflection | null): string[] {
+  const r = normalizeReflection(raw);
+  if (!r) return [];
+  const lines = ["ふりかえり:"];
+  for (const key of ["good", "bad"] as const) {
+    const e = r[key];
+    if (!e) continue;
+    lines.push(`- ${EVENT_QUESTION[key]} ${e.event || "—"}`);
+    lines.push(`  ${CAUSE_QUESTION} ${e.cause || "—"}`);
+    const scores = AXES.map((a) => `${a[key][1]}${e[a.axis] ?? "-"}`).join(" / ");
+    lines.push(`  評価（5=楽観的）: ${scores} / 合計${explanatoryTotal(e) ?? "-"}/15`);
+    if (key === "bad" && r.bad?.alternative) lines.push(`  ${ALTERNATIVE_QUESTION} ${r.bad.alternative}`);
+  }
+  if (r.future) {
+    lines.push("- 未来のこと");
+    for (const f of FUTURE_FIELDS) {
+      if (r.future[f.key]) lines.push(`  ${f.question} ${r.future[f.key]}`);
+    }
+  }
+  return lines;
+}
 
 function toJST(iso: string | Date | null): string | null {
   if (!iso) return null;
@@ -110,6 +143,7 @@ export async function GET(req: NextRequest) {
       if (tags.length > 0) lines.push(`行動: ${tags.join("・")}`);
 
       if (l.note) lines.push(`日記: ${l.note}`);
+      lines.push(...reflectionLines(l.reflection));
     }
 
     lines.push("");

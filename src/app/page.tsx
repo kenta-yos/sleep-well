@@ -19,6 +19,7 @@ import {
   nightProgress,
   nightStepHref,
   NIGHT_STEPS,
+  type NightStep,
 } from "@/lib/checkin";
 import { SleepStageBar } from "@/components/wizard/sleep-stage-bar";
 import { GoalsCard, GoalsEditor } from "@/components/log/monthly-goals";
@@ -200,7 +201,7 @@ function NightCard({
   progress,
 }: {
   date: string;
-  progress: Record<"mood" | "stress" | "diary", boolean>;
+  progress: Record<NightStep, boolean>;
 }) {
   const next = NIGHT_STEPS.find((s) => !progress[s.step])!;
   const started = NIGHT_STEPS.some((s) => progress[s.step]);
@@ -212,7 +213,7 @@ function NightCard({
         <span className="flex-1 text-base font-bold">夜のチェックイン</span>
         <span className="text-xs text-text-muted">4時まで</span>
       </div>
-      <div className="grid grid-cols-3 gap-1.5">
+      <div className="grid grid-cols-4 gap-1.5">
         {NIGHT_STEPS.map((s) => (
           <Link
             key={s.step}

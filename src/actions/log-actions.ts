@@ -3,6 +3,7 @@
 import { db } from "@/lib/db";
 import { dailyLogs, monthlyGoals } from "@/lib/db/schema";
 import { eq, sql } from "drizzle-orm";
+import { normalizeReflection, type Reflection } from "@/lib/reflection";
 
 /** Night check-in step 2. Saving `{}` records "no stress today". */
 export async function saveStressHabits(
@@ -46,6 +47,20 @@ export async function saveDiary(date: string, note: string) {
     .onConflictDoUpdate({
       target: dailyLogs.date,
       set: { note: sql`excluded.note`, updatedAt: sql`now()` },
+    });
+  return { ok: true };
+}
+
+/** Night check-in step 4. Touches only the reflection column. Empty tabs are
+ *  left out; with every tab empty the column goes back to null. */
+export async function saveReflection(date: string, reflection: Reflection) {
+  const value = normalizeReflection(reflection);
+  await db
+    .insert(dailyLogs)
+    .values({ date, reflection: value })
+    .onConflictDoUpdate({
+      target: dailyLogs.date,
+      set: { reflection: sql`excluded.reflection`, updatedAt: sql`now()` },
     });
   return { ok: true };
 }
@@ -107,6 +122,7 @@ export async function clearEveningLog(date: string) {
       reading: false,
       lateMeal: false,
       note: null,
+      reflection: null,
       updatedAt: new Date(),
     })
     .where(eq(dailyLogs.date, date));
