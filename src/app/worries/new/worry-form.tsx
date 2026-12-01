@@ -19,6 +19,7 @@ const inputClass =
 export function WorryForm({ minCheckOn }: { minCheckOn: string }) {
   const [text, setText] = useState<WorryText>({
     concern: "",
+    reason: "",
     worst: "",
     best: "",
     likely: "",

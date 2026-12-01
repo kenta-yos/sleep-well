@@ -10,6 +10,7 @@ export const WORRIES_LABEL = "心配ごと";
 
 export type WorryText = {
   concern: string;
+  reason: string;
   worst: string;
   best: string;
   likely: string;
@@ -18,6 +19,7 @@ export type WorryText = {
 
 export const WORRY_FIELDS: { key: keyof WorryText; question: string; short: string }[] = [
   { key: "concern", question: "いま気になっている未来のことは？", short: "気になっていたこと" },
+  { key: "reason", question: "そう思ったきっかけは？", short: "きっかけ" },
   { key: "worst", question: "最悪の場合、どうなる？", short: "最悪の場合" },
   { key: "best", question: "最高の場合、どうなる？", short: "最高の場合" },
   { key: "likely", question: "いちばんありそうなのは？", short: "いちばんありそう" },

@@ -99,6 +99,7 @@ export const worries = pgTable(
     id: serial("id").primaryKey(),
     writtenOn: date("written_on").notNull(),
     concern: text("concern").notNull().default(""),
+    reason: text("reason").notNull().default(""),
     worst: text("worst").notNull().default(""),
     best: text("best").notNull().default(""),
     likely: text("likely").notNull().default(""),

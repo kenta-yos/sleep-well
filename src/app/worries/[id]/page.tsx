@@ -41,7 +41,14 @@ export default async function WorryPage({ params }: { params: Promise<{ id: stri
         </p>
       </div>
 
-      <h1 className="text-lg font-bold leading-snug">{worry.concern || "（未記入）"}</h1>
+      <div className="space-y-1">
+        <h1 className="text-lg font-bold leading-snug">{worry.concern || "（未記入）"}</h1>
+        {worry.reason && (
+          <p className="text-sm text-text-muted">
+            {byKey.reason}：{worry.reason}
+          </p>
+        )}
+      </div>
 
       {/* What was expected and what happened, row by row. */}
       <div className="space-y-2">
