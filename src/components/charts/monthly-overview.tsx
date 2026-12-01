@@ -327,9 +327,13 @@ function MiniChart({
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data} margin={{ left: -20, right: 5, top: 5, bottom: 5 }}>
             {/* Keep the newest month off the screen edge so it can be tapped. */}
+            {/* 13 months are too tight for "11月": recharts dropped labels it
+                thought overlapped. Show every month as a bare number. */}
             <XAxis
               dataKey="label"
               tick={{ fontSize: 10, fill: "#596178" }}
+              tickFormatter={(v: string) => v.replace("月", "")}
+              interval={0}
               padding={{ left: 8, right: 24 }}
             />
             <YAxis
