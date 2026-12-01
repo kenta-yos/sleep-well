@@ -222,7 +222,7 @@ function NightCard({
           <Link
             key={s.step}
             href={nightStepHref(s.step, date)}
-            className="flex min-h-[64px] flex-col items-center justify-center gap-1 rounded-xl bg-surface text-xs"
+            className="flex min-h-[64px] flex-col items-center justify-start gap-1 rounded-xl bg-surface px-0.5 pt-3 pb-2 text-center text-[11px] leading-tight"
           >
             {progress[s.step] ? (
               <svg className="h-[18px] w-[18px] text-accent-green" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
@@ -233,7 +233,13 @@ function NightCard({
                 <circle cx="12" cy="12" r="7" />
               </svg>
             )}
-            {s.label}
+            <span>
+              {s.lines.map((l) => (
+                <span key={l} className="block whitespace-nowrap">
+                  {l}
+                </span>
+              ))}
+            </span>
           </Link>
         ))}
       </div>
