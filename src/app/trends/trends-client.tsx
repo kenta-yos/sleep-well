@@ -30,7 +30,6 @@ function dateRange(start: string, end: string): string[] {
 const PERIODS = [
   { id: "14", label: "2週間", days: 14 },
   { id: "30", label: "1ヶ月", days: 30 },
-  { id: "90", label: "3ヶ月", days: 90 },
   { id: "year", label: "1年（月ごと）", days: null },
 ] as const;
 
