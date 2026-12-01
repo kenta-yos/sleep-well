@@ -64,10 +64,10 @@ export function addDays(date: string, n: number) {
   return d.toISOString().slice(0, 10);
 }
 
-/** "2026-12-01" → "12/1". */
+/** "2026-12-01" → "2026/12/1". The year stays, as check days can be next year. */
 export function shortDate(date: string) {
-  const [, m, d] = date.split("-").map(Number);
-  return `${m}/${d}`;
+  const [y, m, d] = date.split("-").map(Number);
+  return `${y}/${m}/${d}`;
 }
 
 export type WorryStats = {
