@@ -10,6 +10,8 @@ import {
   EVENT_QUESTION,
   CAUSE_QUESTION,
   ALTERNATIVE_QUESTION,
+  ALTERNATIVE_HINT,
+  ALTERNATIVE_EXAMPLE,
   REFLECTION_LABEL,
   explanatoryTotal,
   normalizeReflection,
@@ -44,7 +46,7 @@ function toDraft(r: Reflection | null): Draft {
 }
 
 const inputClass =
-  "w-full rounded-xl border border-border bg-background px-3 py-2 text-base text-text placeholder:text-text-muted focus:border-primary focus:outline-none";
+  "w-full rounded-xl border border-border bg-background px-3 py-2 text-base text-text placeholder:text-text-muted/60 focus:border-primary focus:outline-none";
 
 /** Night check-in step 4: the best or the worst of the day. Either one is enough. */
 export function ReflectionForm({ date, initial }: { date: string; initial: Reflection | null }) {
@@ -167,9 +169,10 @@ function ExplanatoryTab({
       </div>
 
       {kind === "bad" && (
-        <Field label={ALTERNATIVE_QUESTION}>
+        <Field label={ALTERNATIVE_QUESTION} hint={ALTERNATIVE_HINT}>
           <AutoTextarea
             value={alternative}
+            placeholder={ALTERNATIVE_EXAMPLE}
             onChange={(e) => onChange({ alternative: e.target.value })}
             className={inputClass}
           />
@@ -229,10 +232,21 @@ function ScoreRow({
   );
 }
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+function Field({
+  label,
+  hint,
+  children,
+}: {
+  label: string;
+  hint?: string;
+  children: React.ReactNode;
+}) {
   return (
     <label className="block space-y-1.5">
-      <span className="block text-sm">{label}</span>
+      <span className="block text-sm">
+        {label}
+        {hint && <span className="mt-0.5 block text-xs text-text-muted">{hint}</span>}
+      </span>
       {children}
     </label>
   );

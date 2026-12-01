@@ -49,7 +49,11 @@ export const EVENT_QUESTION: Record<ReflectionTab, string> = {
   bad: "今日いちばん嫌だったことは？",
 };
 export const CAUSE_QUESTION = "いちばんの理由は？";
-export const ALTERNATIVE_QUESTION = "別の理由があるとしたら？";
+// Seligman's disputation: another cause that is just as believable but
+// temporary, specific and not all one's own doing (the 5 side of each axis).
+export const ALTERNATIVE_QUESTION = "ほかに考えられる理由は？";
+export const ALTERNATIVE_HINT = "一時的・その場だけ・自分のせいではない理由";
+export const ALTERNATIVE_EXAMPLE = "例：たまたま向こうが忙しかった";
 
 /** 3-15, or null while any axis is unanswered. */
 export function explanatoryTotal(e: Partial<ExplanatoryEntry> | undefined): number | null {

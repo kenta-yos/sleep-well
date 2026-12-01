@@ -431,7 +431,7 @@ function ReflectionSection({ date, reflection }: { date: string; reflection: Ref
               </div>
               {tab === "bad" && r.bad?.alternative && (
                 <p className="whitespace-pre-wrap text-sm">
-                  <span className="text-text-muted">別の理由：</span>
+                  <span className="text-text-muted">ほかの理由：</span>
                   {r.bad.alternative}
                 </p>
               )}
