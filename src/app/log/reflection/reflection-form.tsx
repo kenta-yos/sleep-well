@@ -10,7 +10,6 @@ import {
   EVENT_QUESTION,
   CAUSE_QUESTION,
   ALTERNATIVE_QUESTION,
-  ALTERNATIVE_HINT,
   ALTERNATIVE_EXAMPLE,
   REFLECTION_LABEL,
   explanatoryTotal,
@@ -169,7 +168,7 @@ function ExplanatoryTab({
       </div>
 
       {kind === "bad" && (
-        <Field label={ALTERNATIVE_QUESTION} hint={ALTERNATIVE_HINT}>
+        <Field label={ALTERNATIVE_QUESTION}>
           <AutoTextarea
             value={alternative}
             placeholder={ALTERNATIVE_EXAMPLE}
