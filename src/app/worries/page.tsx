@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getWorries } from "@/lib/db/queries";
 import { getEffectiveToday } from "@/lib/date-utils";
-import { WORRIES_LABEL, comparedLabel, shortDate, worryStats } from "@/lib/worries";
+import { WORRIES_LABEL, checkCountdown, comparedLabel, listDate, worryStats } from "@/lib/worries";
 import type { Worry } from "@/lib/db/schema";
 
 export const dynamic = "force-dynamic";
@@ -10,9 +10,13 @@ export default async function WorriesPage() {
   const today = getEffectiveToday();
   const all = await getWorries();
 
-  const due = all.filter((w) => w.happened == null && w.checkOn <= today);
-  const waiting = all.filter((w) => w.happened == null && w.checkOn > today);
-  const checked = all.filter((w) => w.happened != null);
+  const byCheckOn = (a: Worry, b: Worry) => a.checkOn.localeCompare(b.checkOn) || a.id - b.id;
+  // Due: waiting longest first. Waiting: soonest first. Checked: latest check first.
+  const due = all.filter((w) => w.happened == null && w.checkOn <= today).sort(byCheckOn);
+  const waiting = all.filter((w) => w.happened == null && w.checkOn > today).sort(byCheckOn);
+  const checked = all
+    .filter((w) => w.happened != null)
+    .sort((a, b) => (b.checkedOn ?? "").localeCompare(a.checkedOn ?? "") || b.id - a.id);
   const stats = worryStats(all);
 
   return (
@@ -95,12 +99,22 @@ function WorryRow({ worry: w, today }: { worry: Worry; today: string }) {
     >
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm">{w.concern || w.worst || "（未記入）"}</p>
-        <p className="mt-0.5 text-[11px] text-text-muted">
-          {shortDate(w.writtenOn)} に記録・確率 {w.worstChance}%
-          {checked
-            ? `・${w.happened ? "最悪の場合が起きた" : "起きなかった"}・予想より${comparedLabel(w.compared)}`
-            : `・${shortDate(w.checkOn)} に検証`}
+        <p className="mt-0.5 truncate text-[11px] text-text-muted">
+          確率 {w.worstChance}%{checked && `・予想より${comparedLabel(w.compared)}`}
         </p>
+      </div>
+      {/* The check day, or the outcome once checked. */}
+      <div className="shrink-0 text-right">
+        {checked ? (
+          <p className="text-sm font-bold">{w.happened ? "起きた" : "起きなかった"}</p>
+        ) : (
+          <>
+            <p className="text-sm font-bold tabular-nums">{listDate(w.checkOn, today)}</p>
+            <p className={`text-[11px] tabular-nums ${due ? "font-medium text-primary" : "text-text-muted"}`}>
+              {checkCountdown(w.checkOn, today)}
+            </p>
+          </>
+        )}
       </div>
       <svg className="h-4 w-4 shrink-0 text-text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} strokeLinecap="round">
         <path d="m9 5 7 7-7 7" />

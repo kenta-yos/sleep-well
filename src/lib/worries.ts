@@ -70,6 +70,22 @@ export function shortDate(date: string) {
   return `${y}/${m}/${d}`;
 }
 
+/** Days from `from` to `to`, both "YYYY-MM-DD"; negative when `to` is earlier. */
+export function daysBetween(from: string, to: string) {
+  return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
+}
+
+/** For lists: "12/11" this year, "2027/1/15" in another year. */
+export function listDate(date: string, today: string) {
+  return date.slice(0, 4) === today.slice(0, 4) ? shortDate(date).slice(5) : shortDate(date);
+}
+
+/** How far off the check day is: "あと 9 日", "今日", "3 日すぎ". */
+export function checkCountdown(checkOn: string, today: string) {
+  const n = daysBetween(today, checkOn);
+  return n > 0 ? `あと ${n} 日` : n === 0 ? "今日" : `${-n} 日すぎ`;
+}
+
 export type WorryStats = {
   checked: number;
   notHappened: number;
