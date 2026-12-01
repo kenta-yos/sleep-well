@@ -11,7 +11,7 @@ import {
   shortDate,
 } from "@/lib/worries";
 import { OutcomeForm } from "./outcome-form";
-import { CheckedFooter, DeleteWorry } from "./worry-actions";
+import { CheckedFooter, DeleteWorry, NotDueYet } from "./worry-actions";
 
 export const dynamic = "force-dynamic";
 
@@ -105,9 +105,7 @@ export default async function WorryPage({ params }: { params: Promise<{ id: stri
       ) : due ? (
         <OutcomeForm id={worry.id} />
       ) : (
-        <p className="rounded-2xl border border-border bg-surface p-4 text-center text-sm text-text-muted">
-          {shortDate(worry.checkOn)} になったら、ここで結果を記録します
-        </p>
+        <NotDueYet id={worry.id} checkOnLabel={shortDate(worry.checkOn)} />
       )}
 
       <DeleteWorry id={worry.id} />

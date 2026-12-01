@@ -28,9 +28,12 @@ const choiceClass = (selected: boolean) =>
 export function OutcomeForm({
   id,
   initial,
+  early,
   onDone,
 }: {
   id: number;
+  /** Opened before the check day because the outcome is already known. */
+  early?: boolean;
   initial?: { happened: boolean; compared: Compared; actual: string };
   onDone?: () => void;
 }) {
@@ -60,7 +63,7 @@ export function OutcomeForm({
   return (
     <div className="space-y-4 rounded-2xl border border-primary/40 p-4">
       <Toast toast={toast} />
-      <p className="text-sm font-bold">{initial ? "結果を直す" : "検証する日です"}</p>
+      <p className="text-sm font-bold">{initial ? "結果を直す" : early ? "結果を記録する" : "検証する日です"}</p>
 
       <div className="space-y-1.5">
         <p className="text-sm">{HAPPENED_QUESTION}</p>

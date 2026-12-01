@@ -59,7 +59,7 @@ export async function updateWorry(id: number, data: WorryInput) {
   return { ok: true };
 }
 
-/** Records the outcome, or rewrites it. The first check day is kept. */
+/** Records the outcome, or rewrites it. The first day it was recorded is kept. */
 export async function saveWorryOutcome(
   id: number,
   outcome: { happened: boolean; compared: Compared; actual: string }
@@ -67,9 +67,9 @@ export async function saveWorryOutcome(
   if (typeof outcome.happened !== "boolean" || !isCompared(outcome.compared)) {
     throw new Error("bad outcome");
   }
+  // Allowed before the check day too: an outcome known early is best written down then.
   const row = await findWorry(id);
   const today = getEffectiveToday();
-  if (row.checkOn > today) throw new Error("not due");
   await db
     .update(worries)
     .set({

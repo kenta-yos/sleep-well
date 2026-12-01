@@ -46,6 +46,24 @@ export function CheckedFooter({
   );
 }
 
+/** Before the check day: when it comes, or record the outcome now if it is already known. */
+export function NotDueYet({ id, checkOnLabel }: { id: number; checkOnLabel: string }) {
+  const [open, setOpen] = useState(false);
+  if (open) return <OutcomeForm id={id} early onDone={() => setOpen(false)} />;
+  return (
+    <div className="space-y-3 rounded-2xl border border-border bg-surface p-4 text-center">
+      <p className="text-sm text-text-muted">{checkOnLabel} になったら、ここで結果を記録します</p>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="min-h-[40px] rounded-full border border-primary px-4 text-sm font-medium text-primary"
+      >
+        もう結果が出た
+      </button>
+    </div>
+  );
+}
+
 /** Deleting asks once more in place, then goes back to the list. */
 export function DeleteWorry({ id }: { id: number }) {
   const [asking, setAsking] = useState(false);
