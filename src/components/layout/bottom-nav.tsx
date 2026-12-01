@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 /** Check-ins are focused flows with their own back and close buttons. */
-const CHECKIN_PATHS = ["/log/morning", "/log/mood", "/log/stress", "/log/evening"];
+const CHECKIN_PATHS = ["/log/morning", "/log/mood", "/log/stress", "/log/evening", "/log/reflection"];
 
 /** Everything under ふりかえり: the calendar, a day's page, graphs and the monthly summary. */
 function isReview(pathname: string) {
