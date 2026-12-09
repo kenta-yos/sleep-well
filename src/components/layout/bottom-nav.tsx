@@ -6,13 +6,14 @@ import { usePathname } from "next/navigation";
 /** Check-ins are focused flows with their own back and close buttons. */
 const CHECKIN_PATHS = ["/log/morning", "/log/mood", "/log/stress", "/log/evening", "/log/reflection", "/worries/new"];
 
-/** Everything under ふりかえり: the calendar, a day's page, graphs and the monthly summary. */
+/** Everything under ふりかえり: the calendar, a day's page, graphs, the monthly summary and むかしのつぶやき. */
 function isReview(pathname: string) {
   return (
     pathname === "/log" ||
     pathname.startsWith("/trends") ||
     pathname.startsWith("/review") ||
-    pathname.startsWith("/history")
+    pathname.startsWith("/history") ||
+    pathname.startsWith("/archive")
   );
 }
 

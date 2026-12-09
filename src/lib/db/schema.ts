@@ -116,7 +116,28 @@ export const worries = pgTable(
   (table) => [index("worries_check_on_idx").on(table.checkOn)]
 );
 
+// むかしのつぶやき（シークログから取り込んだ過去のつぶやき）。日記とは別枠で、
+// AI の月のまとめや検索には使わない。source_id は元アプリの id で、取り込み直しは上書き。
+export const archivePosts = pgTable(
+  "archive_posts",
+  {
+    id: serial("id").primaryKey(),
+    source: text("source").notNull(),
+    sourceId: text("source_id").notNull(),
+    postedAt: timestamp("posted_at", { withTimezone: true }).notNull(),
+    body: text("body").notNull(),
+    tag: text("tag"),
+    imageText: text("image_text"), // 画像に写っている文字を書き起こしたもの。画像自体は持たない
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("archive_posts_source_idx").on(table.source, table.sourceId),
+    index("archive_posts_posted_at_idx").on(table.postedAt),
+  ]
+);
+
 // Types
+export type ArchivePost = typeof archivePosts.$inferSelect;
 export type Worry = typeof worries.$inferSelect;
 export type SleepRecord = typeof sleepRecords.$inferSelect;
 export type NewSleepRecord = typeof sleepRecords.$inferInsert;

@@ -1,5 +1,5 @@
 import { db } from "./index";
-import { sleepRecords, dailyLogs, aiInsights, monthlyGoals, worries } from "./schema";
+import { sleepRecords, dailyLogs, aiInsights, monthlyGoals, worries, archivePosts } from "./schema";
 import type { TrendsSleep } from "./schema";
 import { eq, desc, gte, lte, and, sql } from "drizzle-orm";
 
@@ -193,4 +193,12 @@ export async function getDueWorries(today: string) {
     .from(worries)
     .where(and(lte(worries.checkOn, today), sql`${worries.happened} is null`))
     .orderBy(worries.checkOn, worries.id);
+}
+
+// むかしのつぶやき: newest first. A few hundred rows, so the page filters them itself.
+export async function getArchivePosts() {
+  return db
+    .select({ id: archivePosts.id, postedAt: archivePosts.postedAt, body: archivePosts.body, tag: archivePosts.tag, imageText: archivePosts.imageText })
+    .from(archivePosts)
+    .orderBy(desc(archivePosts.postedAt), desc(archivePosts.id));
 }
