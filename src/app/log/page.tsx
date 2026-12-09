@@ -168,9 +168,12 @@ async function CalendarView({ month, today }: { month: string; today: string }) 
 
       <Link
         href="/archive"
-        className="flex min-h-[56px] items-center justify-between gap-3 rounded-2xl bg-surface px-4 py-3 hover:bg-surface-hover"
+        className="flex min-h-[56px] items-center gap-3 rounded-2xl bg-surface px-4 py-3 hover:bg-surface-hover"
       >
-        <span className="space-y-0.5">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-accent-purple">
+          <OldPostsIcon className="h-[22px] w-[22px]" />
+        </span>
+        <span className="flex-1 space-y-0.5">
           <span className="block text-sm font-bold">むかしのつぶやき</span>
           <span className="block text-[11px] text-text-muted">シークログに書いていたこと</span>
         </span>
@@ -523,6 +526,16 @@ function Tile({ label, value }: { label: string; value: string }) {
       <p className="text-[10px] text-text-muted">{label}</p>
       <p className="text-xl font-bold tabular-nums">{value}</p>
     </div>
+  );
+}
+
+/** A speech bubble with clock hands: posts written long ago. */
+function OldPostsIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v10a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5V17h0A1.5 1.5 0 0 1 4 15.5z" />
+      <path d="M12 7.5v3l2 1.5" />
+    </svg>
   );
 }
 
