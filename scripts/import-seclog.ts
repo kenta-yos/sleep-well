@@ -9,7 +9,6 @@ type Row = {
   id: string;
   date: string;
   message: string;
-  tag: string | null;
   imageText?: string | null;
   comments?: { at: string; body: string }[];
 };
@@ -20,11 +19,11 @@ const rows: Row[] = JSON.parse(readFileSync(process.argv[2], "utf8"));
 async function main() {
   for (const r of rows) {
     await sql`
-      INSERT INTO archive_posts (source, source_id, posted_at, body, tag, image_text, comments)
-      VALUES ('seclog', ${r.id}, ${r.date}, ${r.message}, ${r.tag || null}, ${r.imageText || null},
+      INSERT INTO archive_posts (source, source_id, posted_at, body, image_text, comments)
+      VALUES ('seclog', ${r.id}, ${r.date}, ${r.message}, ${r.imageText || null},
               ${r.comments?.length ? JSON.stringify(r.comments) : null})
       ON CONFLICT (source, source_id) DO UPDATE
-        SET posted_at = EXCLUDED.posted_at, body = EXCLUDED.body, tag = EXCLUDED.tag,
+        SET posted_at = EXCLUDED.posted_at, body = EXCLUDED.body,
             image_text = COALESCE(EXCLUDED.image_text, archive_posts.image_text),
             comments = COALESCE(EXCLUDED.comments, archive_posts.comments)`;
   }

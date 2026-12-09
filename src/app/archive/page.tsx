@@ -4,13 +4,11 @@ import { getArchivePosts } from "@/lib/db/queries";
 export const dynamic = "force-dynamic";
 
 const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
-const NO_TAG = "タグなし";
 
 type Comment = { at: string; body: string };
 type Post = {
   id: number;
   body: string;
-  tag: string | null;
   imageText: string | null;
   comments: Comment[];
   date: string;
@@ -23,45 +21,25 @@ function jst(at: Date) {
   return { date: iso.slice(0, 10), time: iso.slice(11, 16) };
 }
 
-function archiveHref(tag: string | null, q: string) {
-  const p = new URLSearchParams();
-  if (tag) p.set("tag", tag);
-  if (q) p.set("q", q);
-  const s = p.toString();
-  return s ? `/archive?${s}` : "/archive";
-}
-
 /** むかしのつぶやき: posts imported from シークログ, apart from the diary. */
 export default async function ArchivePage({
   searchParams,
 }: {
-  searchParams: Promise<{ tag?: string; q?: string }>;
+  searchParams: Promise<{ q?: string }>;
 }) {
-  const { tag = null, q: rawQ = "" } = await searchParams;
+  const { q: rawQ = "" } = await searchParams;
   const q = rawQ.trim();
   const rows = await getArchivePosts();
   const all: Post[] = rows.map((r) => ({
     id: r.id,
     body: r.body,
-    tag: r.tag,
     imageText: r.imageText,
     comments: r.comments ?? [],
     ...jst(r.postedAt),
   }));
 
-  const tagCounts = new Map<string, number>();
-  for (const p of all) {
-    const t = p.tag || NO_TAG;
-    tagCounts.set(t, (tagCounts.get(t) ?? 0) + 1);
-  }
-  const tags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1]);
-
   const keywords = q.split(/[\s　]+/).filter(Boolean).map((k) => k.toLowerCase());
-  const shown = all.filter(
-    (p) =>
-      (!tag || (p.tag || NO_TAG) === tag) &&
-      keywords.every((k) => searchText(p).includes(k))
-  );
+  const shown = all.filter((p) => keywords.every((k) => searchText(p).includes(k)));
 
   // Month → day → posts, newest first (rows already come newest first).
   const months: { month: string; count: number; days: { date: string; posts: Post[] }[] }[] = [];
@@ -94,35 +72,25 @@ export default async function ArchivePage({
       </div>
 
       {all.length > 0 && (
-        <>
-          <form action="/archive" className="flex gap-2">
-            {tag && <input type="hidden" name="tag" value={tag} />}
-            <input
-              type="search"
-              name="q"
-              defaultValue={q}
-              placeholder="キーワードで探す"
-              className="min-h-[44px] flex-1 rounded-xl border border-border bg-surface px-3 text-base"
-            />
-            <button type="submit" className="min-h-[44px] rounded-xl bg-primary-soft px-4 text-sm text-primary">
-              探す
-            </button>
-          </form>
-
-          <div className="-mx-1 flex flex-wrap gap-1.5">
-            <TagChip href={archiveHref(null, q)} active={!tag} label="すべて" />
-            {tags.map(([t, n]) => (
-              <TagChip key={t} href={archiveHref(t, q)} active={tag === t} label={`${t} ${n}`} />
-            ))}
-          </div>
-        </>
+        <form action="/archive" className="flex gap-2">
+          <input
+            type="search"
+            name="q"
+            defaultValue={q}
+            placeholder="キーワードで探す"
+            className="min-h-[44px] flex-1 rounded-xl border border-border bg-surface px-3 text-base"
+          />
+          <button type="submit" className="min-h-[44px] rounded-xl bg-primary-soft px-4 text-sm text-primary">
+            探す
+          </button>
+        </form>
       )}
 
-      {(tag || q) && (
+      {q && (
         <p className="text-xs text-text-muted">
           {shown.length}件
           <Link href="/archive" className="ml-3 text-primary">
-            絞り込みを外す
+            検索をやめる
           </Link>
         </p>
       )}
@@ -164,7 +132,6 @@ export default async function ArchivePage({
                               <p className="whitespace-pre-wrap break-words text-xs leading-relaxed">{c.body}</p>
                             </div>
                           ))}
-                          {p.tag && <p className="text-[11px] text-text-muted">#{p.tag}</p>}
                         </div>
                       </li>
                     ))}
@@ -194,16 +161,3 @@ function dayLabel(date: string) {
   return `${m}/${d}（${WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]}）`;
 }
 
-function TagChip({ href, active, label }: { href: string; active: boolean; label: string }) {
-  return (
-    <Link
-      href={href}
-      aria-current={active ? "page" : undefined}
-      className={`flex min-h-[36px] items-center rounded-full px-3 text-xs ${
-        active ? "bg-primary-soft font-bold text-text" : "bg-surface text-text-muted"
-      }`}
-    >
-      {label}
-    </Link>
-  );
-}

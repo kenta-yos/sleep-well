@@ -166,11 +166,18 @@ async function CalendarView({ month, today }: { month: string; today: string }) 
 
       <DiarySearch />
 
-      <div className="flex justify-center pt-2">
-        <Link href="/archive" className="px-3 py-2 text-xs text-text-muted underline-offset-4 hover:underline">
-          むかしのつぶやき（シークログ）
-        </Link>
-      </div>
+      <Link
+        href="/archive"
+        className="flex min-h-[56px] items-center justify-between gap-3 rounded-2xl bg-surface px-4 py-3 hover:bg-surface-hover"
+      >
+        <span className="space-y-0.5">
+          <span className="block text-sm font-bold">むかしのつぶやき</span>
+          <span className="block text-[11px] text-text-muted">シークログに書いていたこと</span>
+        </span>
+        <span className="text-text-muted">
+          <Chevron dir="right" />
+        </span>
+      </Link>
     </div>
   );
 }
