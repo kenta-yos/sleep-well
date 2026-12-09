@@ -128,6 +128,7 @@ export const archivePosts = pgTable(
     body: text("body").notNull(),
     tag: text("tag"),
     imageText: text("image_text"), // 画像に写っている文字を書き起こしたもの。画像自体は持たない
+    comments: json("comments").$type<{ at: string; body: string }[]>(), // 古い順
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
   },
   (table) => [

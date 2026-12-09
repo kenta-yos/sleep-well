@@ -6,7 +6,16 @@ export const dynamic = "force-dynamic";
 const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
 const NO_TAG = "タグなし";
 
-type Post = { id: number; body: string; tag: string | null; imageText: string | null; date: string; time: string };
+type Comment = { at: string; body: string };
+type Post = {
+  id: number;
+  body: string;
+  tag: string | null;
+  imageText: string | null;
+  comments: Comment[];
+  date: string;
+  time: string;
+};
 
 /** JST calendar date and time of day of a timestamp. */
 function jst(at: Date) {
@@ -31,7 +40,14 @@ export default async function ArchivePage({
   const { tag = null, q: rawQ = "" } = await searchParams;
   const q = rawQ.trim();
   const rows = await getArchivePosts();
-  const all: Post[] = rows.map((r) => ({ id: r.id, body: r.body, tag: r.tag, imageText: r.imageText, ...jst(r.postedAt) }));
+  const all: Post[] = rows.map((r) => ({
+    id: r.id,
+    body: r.body,
+    tag: r.tag,
+    imageText: r.imageText,
+    comments: r.comments ?? [],
+    ...jst(r.postedAt),
+  }));
 
   const tagCounts = new Map<string, number>();
   for (const p of all) {
@@ -44,7 +60,7 @@ export default async function ArchivePage({
   const shown = all.filter(
     (p) =>
       (!tag || (p.tag || NO_TAG) === tag) &&
-      keywords.every((k) => `${p.body}\n${p.imageText ?? ""}`.toLowerCase().includes(k))
+      keywords.every((k) => searchText(p).includes(k))
   );
 
   // Month → day → posts, newest first (rows already come newest first).
@@ -142,6 +158,12 @@ export default async function ArchivePage({
                               </p>
                             </div>
                           )}
+                          {p.comments.map((c, i) => (
+                            <div key={i} className="border-l-2 border-border pl-2.5">
+                              <p className="text-[10px] text-text-muted">{commentStamp(p.date, c.at)}</p>
+                              <p className="whitespace-pre-wrap break-words text-xs leading-relaxed">{c.body}</p>
+                            </div>
+                          ))}
                           {p.tag && <p className="text-[11px] text-text-muted">#{p.tag}</p>}
                         </div>
                       </li>
@@ -155,6 +177,16 @@ export default async function ArchivePage({
       )}
     </div>
   );
+}
+
+function searchText(p: Post) {
+  return [p.body, p.imageText ?? "", ...p.comments.map((c) => c.body)].join("\n").toLowerCase();
+}
+
+/** A comment's time; with its date when written on a later day than the post. */
+function commentStamp(postDate: string, at: string) {
+  const { date, time } = jst(new Date(at));
+  return date === postDate ? `コメント・${time}` : `コメント・${dayLabel(date)} ${time}`;
 }
 
 function dayLabel(date: string) {

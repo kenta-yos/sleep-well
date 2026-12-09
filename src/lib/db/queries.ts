@@ -198,7 +198,7 @@ export async function getDueWorries(today: string) {
 // むかしのつぶやき: newest first. A few hundred rows, so the page filters them itself.
 export async function getArchivePosts() {
   return db
-    .select({ id: archivePosts.id, postedAt: archivePosts.postedAt, body: archivePosts.body, tag: archivePosts.tag, imageText: archivePosts.imageText })
+    .select({ id: archivePosts.id, postedAt: archivePosts.postedAt, body: archivePosts.body, tag: archivePosts.tag, imageText: archivePosts.imageText, comments: archivePosts.comments })
     .from(archivePosts)
     .orderBy(desc(archivePosts.postedAt), desc(archivePosts.id));
 }

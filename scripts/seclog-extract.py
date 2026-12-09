@@ -105,9 +105,27 @@ def parse_value(b):
 
 PAT = re.compile(rb"\x0a.?documents/users/[A-Za-z0-9]+/posts/([A-Za-z0-9]+)")
 
+def doc_fields(blob, i):
+    """Read a Firestore Document's fields (repeated field 2) starting at i."""
+    fields = {}
+    while i < len(blob) and blob[i] == 0x12:
+        ln, j = varint(blob, i + 1); entry = blob[j:j+ln]; i = j + ln
+        k = 0; key = val = None
+        while k < len(entry):
+            t, k = varint(entry, k); l2, k = varint(entry, k)
+            v = entry[k:k+l2]; k += l2
+            if t >> 3 == 1: key = v.decode("utf-8", "replace")
+            elif t >> 3 == 2: val = parse_value(v)
+        if key: fields[key] = val
+    return fields
+
 def main(d, out):
-    posts = {}
+    posts, comments = {}, {}
     for blob in blobs(d):
+        for m in re.finditer(rb"documents/users/[A-Za-z0-9]+/posts/([A-Za-z0-9]{20})/comment/([A-Za-z0-9]{10,})", blob):
+            f = doc_fields(blob, m.end())
+            if f.get("message") and f.get("date"):
+                comments.setdefault(m.group(1).decode(), {})[m.group(2).decode()] = {"at": f["date"], "body": f["message"]}
         for m in re.finditer(rb"projects/[^/]+/databases/\(default\)/documents/users/[A-Za-z0-9]+/posts/([A-Za-z0-9]{20})", blob):
             i = m.end(); fields = {}
             # Document fields follow the name: repeated field 2 (map entry).
@@ -124,6 +142,8 @@ def main(d, out):
                 posts[m.group(1).decode()] = {"id": m.group(1).decode(), "date": fields["date"],
                                               "message": fields["message"], "tag": fields.get("tag"),
                                               "images": [u for u in (fields.get("postImage") or []) if u]}
+    for r in posts.values():
+        r["comments"] = sorted(comments.get(r["id"], {}).values(), key=lambda c: c["at"])
     rows = sorted(posts.values(), key=lambda p: p["date"])
     json.dump(rows, open(out, "w"), ensure_ascii=False, indent=1)
     if rows:
@@ -131,6 +151,7 @@ def main(d, out):
     tags = {}
     for r in rows: tags[r["tag"]] = tags.get(r["tag"], 0) + 1
     print("tags:", tags)
+    print("comments:", sum(len(r["comments"]) for r in rows))
     print("posts with images:", sum(1 for r in rows if r["images"]), "images:", sum(len(r["images"]) for r in rows))
 
 main(sys.argv[1], sys.argv[2])
