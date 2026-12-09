@@ -78,9 +78,9 @@ export default async function ArchivePage({
             name="q"
             defaultValue={q}
             placeholder="キーワードで探す"
-            className="min-h-[44px] flex-1 rounded-xl border border-border bg-surface px-3 text-base"
+            className="min-h-[44px] min-w-0 flex-1 rounded-xl border border-border bg-surface px-3 text-base"
           />
-          <button type="submit" className="min-h-[44px] rounded-xl bg-primary-soft px-4 text-sm text-primary">
+          <button type="submit" className="min-h-[44px] shrink-0 whitespace-nowrap rounded-xl bg-primary-soft px-4 text-sm text-primary">
             探す
           </button>
         </form>
