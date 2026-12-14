@@ -13,7 +13,10 @@ import {
   getSleepRecordCount,
   getMonthlyGoals,
   getDueWorries,
+  getNapsByDate,
 } from "@/lib/db/queries";
+import { NapIcon } from "@/components/log/nap-icon";
+import { clock, napLength, napMinutes } from "@/lib/naps";
 import { shortDate } from "@/lib/worries";
 import { timestampToTime } from "@/lib/sleep-utils";
 import {
@@ -25,7 +28,7 @@ import {
 } from "@/lib/checkin";
 import { SleepStageBar } from "@/components/wizard/sleep-stage-bar";
 import { GoalsCard, GoalsEditor } from "@/components/log/monthly-goals";
-import type { DailyLog, SleepRecord, Worry } from "@/lib/db/schema";
+import type { DailyLog, Nap, SleepRecord, Worry } from "@/lib/db/schema";
 
 function monthsAgo(date: string, months: number): string {
   const [y, m, d] = date.split("-").map(Number);
@@ -63,7 +66,7 @@ export default async function HomePage() {
   const thisMonth = monthStart(today);
   const nextMonth = daysLeftInMonth(today) < 3 ? nextMonthStart(today) : null;
 
-  const [sleep, log, totalCount, goals, nextGoals, past1, past3, past6, dueWorries] = await Promise.all([
+  const [sleep, log, totalCount, goals, nextGoals, past1, past3, past6, dueWorries, todayNaps] = await Promise.all([
     getSleepRecordByDate(today),
     getDailyLogByDate(today),
     getSleepRecordCount(),
@@ -73,6 +76,7 @@ export default async function HomePage() {
     getDailyLogByDate(threeMonthsAgo),
     getDailyLogByDate(sixMonthsAgo),
     getDueWorries(today),
+    getNapsByDate(today),
   ]);
 
   if (totalCount === 0) {
@@ -153,6 +157,8 @@ export default async function HomePage() {
       )}
 
       <TodayCard date={today} sleep={sleep} log={log} />
+
+      <NapsRow date={today} naps={todayNaps} />
 
       {!morningDone && window !== "morning" && (
         <Link
@@ -342,6 +348,31 @@ function TodayCard({
       {note && (
         <span className="line-clamp-3 text-[13px] leading-relaxed text-text-muted">{note}</span>
       )}
+    </Link>
+  );
+}
+
+/** Today's naps, and the way in to log one right after waking. */
+function NapsRow({ date, naps }: { date: string; naps: Nap[] }) {
+  return (
+    <Link
+      href={`/log/nap?date=${date}&from=home`}
+      className="flex min-h-[52px] items-center gap-3 rounded-xl border border-dashed border-border px-4 py-2.5 hover:bg-surface"
+    >
+      <NapIcon className="h-5 w-5 shrink-0 text-accent-yellow" />
+      <span className="min-w-0 flex-1 text-sm">
+        {naps.length === 0 ? (
+          <span className="text-text-muted">仮眠・昼寝</span>
+        ) : (
+          naps.map((n) => (
+            <span key={n.id} className="block tabular-nums">
+              {clock(n.startMinute)}〜{clock(n.endMinute)}
+              <span className="ml-2 text-xs text-text-muted">{napLength(napMinutes(n.startMinute, n.endMinute))}</span>
+            </span>
+          ))
+        )}
+      </span>
+      <span className="text-sm text-primary">{naps.length === 0 ? "記録する" : "追加"}</span>
     </Link>
   );
 }

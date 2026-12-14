@@ -1,5 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
-import type { SleepRecord, DailyLog } from "@/lib/db/schema";
+import type { SleepRecord, DailyLog, Nap } from "@/lib/db/schema";
+import { clock, napMinutes } from "@/lib/naps";
 
 const client = new Anthropic({
   apiKey: process.env.ANTHROPIC_API_KEY,
@@ -30,7 +31,8 @@ const TONE_INSTRUCTION = `## トーン
 
 function buildDataBlock(
   sleepRecords: SleepRecord[],
-  dailyLogs: DailyLog[]
+  dailyLogs: DailyLog[],
+  naps: Nap[] = []
 ): string {
   const sleepSummary = sleepRecords.map((r) => ({
     date: toJSTDate(r.date),
@@ -80,7 +82,23 @@ function buildDataBlock(
 ${JSON.stringify(sleepSummary, null, 2)}
 
 生活習慣ログ:
-${JSON.stringify(logSummary, null, 2)}`;
+${JSON.stringify(logSummary, null, 2)}${
+    naps.length > 0
+      ? `
+
+仮眠・昼寝（夜の睡眠データとは別。date はその日の日付）:
+${JSON.stringify(
+  naps.map((n) => ({
+    date: n.date,
+    start: clock(n.startMinute),
+    end: clock(n.endMinute),
+    minutes: napMinutes(n.startMinute, n.endMinute),
+  })),
+  null,
+  2
+)}`
+      : ""
+  }`;
 }
 
 export function generateMonthlySummary(
@@ -89,7 +107,8 @@ export function generateMonthlySummary(
   year: number,
   month: number,
   previousSummaries?: { date: string; content: string }[],
-  goals: string[] = []
+  goals: string[] = [],
+  naps: Nap[] = []
 ): string {
   const prevContext =
     previousSummaries && previousSummaries.length > 0
@@ -110,7 +129,7 @@ ${previousSummaries
   const prompt = `以下の${year}年${month}月の1ヶ月分の睡眠データと生活習慣ログを分析し、日本語で月次サマリーを書いてください。
 
 ${prevContext}## 構成（この順番で書いてください）
-1. **睡眠の傾向** — 平均睡眠時間、深い睡眠・REMの割合、就寝/起床リズムの安定度、すっきり度の分布。週ごとの変化があれば触れる。日記から読み取れる睡眠に影響した出来事にも言及。${previousSummaries && previousSummaries.length > 0 ? "前月との比較も入れる。" : ""}
+1. **睡眠の傾向** — 平均睡眠時間、深い睡眠・REMの割合、就寝/起床リズムの安定度、すっきり度の分布。週ごとの変化があれば触れる。日記から読み取れる睡眠に影響した出来事にも言及。仮眠・昼寝のデータがあれば、回数・長さ・時間帯と、仮眠した日の夜の睡眠（翌日の睡眠データ）との関係にも軽く触れる（平均睡眠時間などには含めない）。${previousSummaries && previousSummaries.length > 0 ? "前月との比較も入れる。" : ""}
 2. **ストレスと気分の傾向** — ストレスカテゴリ（仕事・恋愛・将来・友人等）の推移と、気分スコアの推移を合わせて分析。日記を踏まえて、具体的に何がストレスや感情の変化を引き起こしたかを詳しく。${previousSummaries && previousSummaries.length > 0 ? "過去数ヶ月で繰り返されているパターンがあれば指摘する。" : ""}
 
 ### 気分スコアの読み方
@@ -128,7 +147,7 @@ ${goals.map((g) => `- ${g}`).join("\n")}
 `
     : ""
 }
-${buildDataBlock(sleepRecords, dailyLogs)}
+${buildDataBlock(sleepRecords, dailyLogs, naps)}
 
 ${TONE_INSTRUCTION}
 - ${goals.length > 0 ? "1000-1500字" : "800-1200字"}程度で、まとめパートは特に厚めに書く`;

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { sleepRecords, dailyLogs, worries } from "@/lib/db/schema";
+import { sleepRecords, dailyLogs, worries, naps } from "@/lib/db/schema";
+import { clock, napLength, napMinutes } from "@/lib/naps";
 import { asc, gte, lte, and } from "drizzle-orm";
 import {
   AXES,
@@ -129,11 +130,32 @@ export async function GET(req: NextRequest) {
   const worryMap = new Map<string, Worry[]>();
   for (const w of worryRows) worryMap.set(w.writtenOn, [...(worryMap.get(w.writtenOn) ?? []), w]);
 
+  const napWhere =
+    from && to
+      ? and(gte(naps.date, from), lte(naps.date, to))
+      : from
+        ? gte(naps.date, from)
+        : to
+          ? lte(naps.date, to)
+          : undefined;
+  const napRows = await db
+    .select()
+    .from(naps)
+    .where(napWhere)
+    .orderBy(asc(naps.date), asc(naps.startMinute));
+  const napMap = new Map<string, string[]>();
+  for (const n of napRows)
+    napMap.set(n.date, [
+      ...(napMap.get(n.date) ?? []),
+      `${clock(n.startMinute)}〜${clock(n.endMinute)}（${napLength(napMinutes(n.startMinute, n.endMinute))}）`,
+    ]);
+
   const logMap = new Map(logs.map((l) => [l.date, l]));
   const allDates = new Set([
     ...sleep.map((s) => s.date),
     ...logs.map((l) => l.date),
     ...worryRows.map((w) => w.writtenOn),
+    ...napRows.map((n) => n.date),
   ]);
   const sortedDates = [...allDates].sort();
 
@@ -157,6 +179,9 @@ export async function GET(req: NextRequest) {
       lines.push(`就寝: ${toJST(s.bedtime as unknown as string) ?? "—"} → 起床: ${toJST(s.wakeTime as unknown as string) ?? "—"}`);
       if (s.avgHeartRate) lines.push(`心拍: 平均${s.avgHeartRate} / 最低${s.minHeartRate ?? "—"} / 最高${s.maxHeartRate ?? "—"}`);
     }
+
+    const dayNaps = napMap.get(date);
+    if (dayNaps) lines.push(`仮眠: ${dayNaps.join(" / ")}`);
 
     if (l) {
       if (l.freshnessScore) lines.push(`すっきり度: ${l.freshnessScore}/5`);

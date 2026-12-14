@@ -8,6 +8,7 @@ import {
   getMonthlyInsight,
   getPreviousMonthlyInsights,
   getMonthlyGoals,
+  getNapsInRange,
 } from "@/lib/db/queries";
 import { generateMonthlySummary, createSummaryStream } from "@/lib/ai";
 
@@ -52,11 +53,14 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const [previousSummaries, goals] = await Promise.all([
+    const first = `${year}-${String(month).padStart(2, "0")}-01`;
+    const nextFirst = month === 12 ? `${year + 1}-01-01` : `${year}-${String(month + 1).padStart(2, "0")}-01`;
+    const [previousSummaries, goals, naps] = await Promise.all([
       getPreviousMonthlyInsights(year, month),
-      getMonthlyGoals(`${year}-${String(month).padStart(2, "0")}-01`),
+      getMonthlyGoals(first),
+      getNapsInRange(first, nextFirst),
     ]);
-    const prompt = generateMonthlySummary(sleep, logs, year, month, previousSummaries, goals);
+    const prompt = generateMonthlySummary(sleep, logs, year, month, previousSummaries, goals, naps);
 
     const stream = createSummaryStream(prompt);
     let fullContent = "";

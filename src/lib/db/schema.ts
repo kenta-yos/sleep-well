@@ -136,7 +136,22 @@ export const archivePosts = pgTable(
   ]
 );
 
+// 仮眠・昼寝（2026-12〜）。夜の睡眠とは別に、1日に何件でも持てる。開始・終了は
+// 日本時間 0時からの分（0-1439）で、終了が開始より小さければ日付をまたいでいる。
+export const naps = pgTable(
+  "naps",
+  {
+    id: serial("id").primaryKey(),
+    date: date("date").notNull(),
+    startMinute: integer("start_minute").notNull(),
+    endMinute: integer("end_minute").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
+  },
+  (table) => [index("naps_date_idx").on(table.date)]
+);
+
 // Types
+export type Nap = typeof naps.$inferSelect;
 export type ArchivePost = typeof archivePosts.$inferSelect;
 export type Worry = typeof worries.$inferSelect;
 export type SleepRecord = typeof sleepRecords.$inferSelect;

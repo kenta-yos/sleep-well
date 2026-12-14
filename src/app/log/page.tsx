@@ -10,7 +10,12 @@ import {
   getDailyLogByDate,
   getCalendarMonth,
   getMonthlyGoals,
+  getNapsByDate,
 } from "@/lib/db/queries";
+import { deleteNap } from "@/actions/nap-actions";
+import { NapIcon } from "@/components/log/nap-icon";
+import { clock, napLength, napMinutes } from "@/lib/naps";
+import type { Nap } from "@/lib/db/schema";
 import { timestampToTime } from "@/lib/sleep-utils";
 import {
   AXES,
@@ -69,7 +74,7 @@ export default async function LogPage({
 async function CalendarView({ month, today }: { month: string; today: string }) {
   const next = nextMonthStart(month);
   const prev = monthStart(addDays(month, -1));
-  const [{ morning, night }, goals] = await Promise.all([
+  const [{ morning, night, nap }, goals] = await Promise.all([
     getCalendarMonth(month, next),
     getMonthlyGoals(month),
   ]);
@@ -128,6 +133,7 @@ async function CalendarView({ month, today }: { month: string; today: string }) 
                 <span className="flex h-1.5 gap-[3px]">
                   <span className={`h-1.5 w-1.5 rounded-full ${morning.has(d) ? "bg-sky" : ""}`} />
                   <span className={`h-1.5 w-1.5 rounded-full ${night.has(d) ? "bg-primary" : ""}`} />
+                  {nap.has(d) && <span className="h-1.5 w-1.5 rounded-full bg-accent-yellow" />}
                 </span>
               </>
             );
@@ -162,6 +168,10 @@ async function CalendarView({ month, today }: { month: string; today: string }) 
           <span className="h-1.5 w-1.5 rounded-full bg-primary" />
           夜の記録
         </span>
+        <span className="flex items-center gap-1.5">
+          <span className="h-1.5 w-1.5 rounded-full bg-accent-yellow" />
+          仮眠
+        </span>
       </div>
 
       <DiarySearch />
@@ -191,12 +201,13 @@ async function DayView({ date, today }: { date: string; today: string }) {
   const past1 = monthsAgo(date, 1);
   const past3 = monthsAgo(date, 3);
   const past6 = monthsAgo(date, 6);
-  const [sleep, log, log1, log3, log6] = await Promise.all([
+  const [sleep, log, log1, log3, log6, dayNaps] = await Promise.all([
     getSleepRecordByDate(date),
     getDailyLogByDate(date),
     getDailyLogByDate(past1),
     getDailyLogByDate(past3),
     getDailyLogByDate(past6),
+    getNapsByDate(date),
   ]);
 
   const [y, m, d] = date.split("-").map(Number);
@@ -294,6 +305,8 @@ async function DayView({ date, today }: { date: string; today: string }) {
           <p className="text-sm text-text-muted">記録がありません</p>
         )}
       </section>
+
+      <NapsSection date={date} naps={dayNaps} />
 
       {/* Night */}
       <section className="space-y-3 rounded-2xl bg-surface p-4">
@@ -404,6 +417,38 @@ async function DayView({ date, today }: { date: string; today: string }) {
         </div>
       )}
     </div>
+  );
+}
+
+/** That day's naps, each with its own fix and delete. */
+function NapsSection({ date, naps }: { date: string; naps: Nap[] }) {
+  return (
+    <section className="space-y-2 rounded-2xl bg-surface p-4">
+      <SectionHead
+        icon={<NapIcon className="h-[18px] w-[18px] text-accent-yellow" />}
+        title="仮眠・昼寝"
+        href={`/log/nap?date=${date}`}
+        linkLabel="追加"
+      />
+      {naps.length === 0 ? (
+        <p className="text-sm text-text-muted">記録がありません</p>
+      ) : (
+        <ul className="divide-y divide-border">
+          {naps.map((n) => (
+            <li key={n.id} className="flex items-center gap-2 py-1.5">
+              <Link href={`/log/nap?id=${n.id}`} className="flex flex-1 items-baseline gap-2 py-1">
+                <span className="text-base font-bold tabular-nums">
+                  {clock(n.startMinute)}〜{clock(n.endMinute)}
+                </span>
+                <span className="text-xs text-text-muted">{napLength(napMinutes(n.startMinute, n.endMinute))}</span>
+                <span className="ml-auto text-xs text-primary">直す</span>
+              </Link>
+              <ConfirmButton label="消す" confirmLabel="もう一度で消す" action={deleteNap.bind(null, n.id)} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 

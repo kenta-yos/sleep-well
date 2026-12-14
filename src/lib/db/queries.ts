@@ -1,5 +1,5 @@
 import { db } from "./index";
-import { sleepRecords, dailyLogs, aiInsights, monthlyGoals, worries, archivePosts } from "./schema";
+import { sleepRecords, dailyLogs, aiInsights, monthlyGoals, worries, archivePosts, naps } from "./schema";
 import type { TrendsSleep } from "./schema";
 import { eq, desc, gte, lte, and, sql } from "drizzle-orm";
 
@@ -146,7 +146,7 @@ export async function getMonthlyData(year: number, month: number) {
  * shows that date's morning and that date's night.
  */
 export async function getCalendarMonth(from: string, to: string) {
-  const [sleep, logs] = await Promise.all([
+  const [sleep, logs, napRows] = await Promise.all([
     db
       .select({ date: sleepRecords.date })
       .from(sleepRecords)
@@ -158,8 +158,13 @@ export async function getCalendarMonth(from: string, to: string) {
       })
       .from(dailyLogs)
       .where(and(gte(dailyLogs.date, from), sql`${dailyLogs.date} < ${to}`)),
+    db
+      .select({ date: naps.date })
+      .from(naps)
+      .where(and(gte(naps.date, from), sql`${naps.date} < ${to}`)),
   ]);
   return {
+    nap: new Set(napRows.map((r) => r.date)),
     morning: new Set(sleep.map((r) => r.date)),
     night: new Set(logs.filter((l) => l.night).map((l) => l.date)),
   };
@@ -201,4 +206,24 @@ export async function getArchivePosts() {
     .select({ id: archivePosts.id, postedAt: archivePosts.postedAt, body: archivePosts.body, imageText: archivePosts.imageText, comments: archivePosts.comments })
     .from(archivePosts)
     .orderBy(desc(archivePosts.postedAt), desc(archivePosts.id));
+}
+
+// 仮眠
+/** One day's naps, earliest first. */
+export async function getNapsByDate(date: string) {
+  return db.select().from(naps).where(eq(naps.date, date)).orderBy(naps.startMinute, naps.id);
+}
+
+export async function getNap(id: number) {
+  const [row] = await db.select().from(naps).where(eq(naps.id, id));
+  return row ?? null;
+}
+
+/** Naps with `from <= date < to`, oldest first. */
+export async function getNapsInRange(from: string, to: string) {
+  return db
+    .select()
+    .from(naps)
+    .where(and(gte(naps.date, from), sql`${naps.date} < ${to}`))
+    .orderBy(naps.date, naps.startMinute);
 }
