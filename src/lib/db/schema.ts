@@ -1,4 +1,3 @@
-import type { Reflection } from "@/lib/reflection";
 import {
   pgTable,
   text,
@@ -57,8 +56,6 @@ export const dailyLogs = pgTable(
     panasAnswers: json("panas_answers"),
     panasPositive: integer("panas_positive"),
     panasNegative: integer("panas_negative"),
-    // 夜の楽観トレーニング（2026-12〜）。形は src/lib/reflection.ts の Reflection。
-    reflection: json("reflection").$type<Reflection>(),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow(),
   },
@@ -191,5 +188,4 @@ export type TrendsLog = Pick<
   | "intenseFocus"
   | "reading"
   | "lateMeal"
-  | "reflection"
 >;

@@ -3,16 +3,6 @@ import { db } from "@/lib/db";
 import { sleepRecords, dailyLogs, worries, naps } from "@/lib/db/schema";
 import { clock, napLength, napMinutes } from "@/lib/naps";
 import { asc, gte, lte, and } from "drizzle-orm";
-import {
-  AXES,
-  EVENT_QUESTION,
-  CAUSE_QUESTION,
-  ALTERNATIVE_QUESTION,
-  REFLECTION_LABEL,
-  explanatoryTotal,
-  normalizeReflection,
-  type Reflection,
-} from "@/lib/reflection";
 import { WORRY_FIELDS, WORRIES_LABEL, comparedLabel } from "@/lib/worries";
 import type { Worry } from "@/lib/db/schema";
 
@@ -29,23 +19,6 @@ function worryLines(w: Worry): string[] {
       `  検証（${w.checkedOn ?? "—"}）: 最悪の場合は${w.happened ? "起きた" : "起きなかった"} / 予想より${comparedLabel(w.compared)}`
     );
     if (w.actual) lines.push(`  実際どうなった: ${indent(w.actual)}`);
-  }
-  return lines;
-}
-
-/** 楽観トレーニング lines for one day, or none when nothing was written. */
-function reflectionLines(raw: Reflection | null): string[] {
-  const r = normalizeReflection(raw);
-  if (!r) return [];
-  const lines = [`${REFLECTION_LABEL}:`];
-  for (const key of ["good", "bad"] as const) {
-    const e = r[key];
-    if (!e) continue;
-    lines.push(`- ${EVENT_QUESTION[key]} ${e.event || "—"}`);
-    lines.push(`  ${CAUSE_QUESTION} ${e.cause || "—"}`);
-    const scores = AXES.map((a) => `${a[key][1]}${e[a.axis] ?? "-"}`).join(" / ");
-    lines.push(`  評価（5=楽観的）: ${scores} / 合計${explanatoryTotal(e) ?? "-"}/15`);
-    if (key === "bad" && r.bad?.alternative) lines.push(`  ${ALTERNATIVE_QUESTION} ${r.bad.alternative}`);
   }
   return lines;
 }
@@ -201,7 +174,6 @@ export async function GET(req: NextRequest) {
       if (tags.length > 0) lines.push(`行動: ${tags.join("・")}`);
 
       if (l.note) lines.push(`日記: ${l.note}`);
-      lines.push(...reflectionLines(l.reflection));
     }
 
     for (const w of worryMap.get(date) ?? []) lines.push(...worryLines(w));

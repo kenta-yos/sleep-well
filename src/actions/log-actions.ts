@@ -107,7 +107,6 @@ export async function clearEveningLog(date: string) {
       reading: false,
       lateMeal: false,
       note: null,
-      reflection: null,
       updatedAt: new Date(),
     })
     .where(eq(dailyLogs.date, date));

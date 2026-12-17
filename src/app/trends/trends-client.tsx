@@ -7,7 +7,6 @@ import { StressTrendChart } from "@/components/charts/stress-trend-chart";
 import { SleepStatsSummary } from "@/components/charts/sleep-stats-summary";
 import { HeartRateChart } from "@/components/charts/heart-rate-chart";
 import { AffectChart } from "@/components/charts/affect-chart";
-import { OptimismChart } from "@/components/charts/optimism-chart";
 import { HabitFreshnessChart } from "@/components/charts/habit-freshness-chart";
 import { MonthlyOverview } from "@/components/charts/monthly-overview";
 import { HABITS, type HabitKey } from "@/components/log/habits";
@@ -138,15 +137,6 @@ export function TrendsClient({
           })}
         />
       </Card>
-
-      {/* 楽観トレーニングは 2026-12 に夜のチェックインから外した。記録のある期間だけ出す。 */}
-      {range.some((date) => logMap.get(date)?.reflection) && (
-        <Card>
-          <OptimismChart
-            data={range.map((date) => ({ date, reflection: logMap.get(date)?.reflection ?? null }))}
-          />
-        </Card>
-      )}
 
       <Card>
         <HeartRateChart

@@ -55,7 +55,6 @@ export async function getTrendsData() {
       intenseFocus: dailyLogs.intenseFocus,
       reading: dailyLogs.reading,
       lateMeal: dailyLogs.lateMeal,
-      reflection: dailyLogs.reflection,
     })
     .from(dailyLogs)
     .orderBy(dailyLogs.date);
@@ -198,6 +197,17 @@ export async function getDueWorries(today: string) {
     .from(worries)
     .where(and(lte(worries.checkOn, today), sql`${worries.happened} is null`))
     .orderBy(worries.checkOn, worries.id);
+}
+
+/** Worries written, or checked, with `from <= date < to`: what a month's summary looks back on. */
+export async function getWorriesInRange(from: string, to: string) {
+  return db
+    .select()
+    .from(worries)
+    .where(
+      sql`(${worries.writtenOn} >= ${from} and ${worries.writtenOn} < ${to}) or (${worries.checkedOn} >= ${from} and ${worries.checkedOn} < ${to})`
+    )
+    .orderBy(worries.writtenOn, worries.id);
 }
 
 // むかしのつぶやき: newest first. A few hundred rows, so the page filters them itself.

@@ -1,5 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
-import type { SleepRecord, DailyLog, Nap } from "@/lib/db/schema";
+import type { SleepRecord, DailyLog, Nap, Worry } from "@/lib/db/schema";
+import { WORRY_FIELDS, comparedLabel } from "@/lib/worries";
 import { clock, napMinutes } from "@/lib/naps";
 
 const client = new Anthropic({
@@ -101,6 +102,30 @@ ${JSON.stringify(
   }`;
 }
 
+/** 心配ごと written or checked this month, in the words the app asks them with. */
+function worryBlock(worries: Worry[]): string {
+  if (worries.length === 0) return "";
+  const rows = worries.map((w) => {
+    const row: Record<string, unknown> = { 書いた日: w.writtenOn };
+    for (const f of WORRY_FIELDS) if (w[f.key]) row[f.short] = w[f.key];
+    row["最悪の場合が起こる確率（書いたとき）"] = `${w.worstChance}%`;
+    row["検証する日"] = w.checkOn;
+    if (w.happened != null) {
+      row["検証した日"] = w.checkedOn;
+      row["最悪の場合は"] = w.happened ? "起きた" : "起きなかった";
+      row["予想と比べて"] = comparedLabel(w.compared);
+      if (w.actual) row["実際どうなった"] = w.actual;
+    } else {
+      row["検証"] = "まだ";
+    }
+    return row;
+  });
+  return `
+
+心配ごと（この月に書いた、または検証したもの）:
+${JSON.stringify(rows, null, 2)}`;
+}
+
 export function generateMonthlySummary(
   sleepRecords: SleepRecord[],
   dailyLogs: DailyLog[],
@@ -108,7 +133,8 @@ export function generateMonthlySummary(
   month: number,
   previousSummaries?: { date: string; content: string }[],
   goals: string[] = [],
-  naps: Nap[] = []
+  naps: Nap[] = [],
+  worries: Worry[] = []
 ): string {
   const prevContext =
     previousSummaries && previousSummaries.length > 0
@@ -137,7 +163,7 @@ ${prevContext}## 構成（この順番で書いてください）
 - tdms活性度 / tdms安定度（各 -10〜+10）: 2026年9月以降。活性度は＋が「イキイキして活力がある」、−が「だるくて元気が出ない」。安定度は＋が「ゆったりと落ち着いた」、−が「イライラして緊張した」。
 - tdms快適度 = 活性度＋安定度、tdms覚醒度 = 活性度−安定度（各 -20〜+20）。覚醒度は＋が「興奮して活発」、−が「眠くて不活発」で、睡眠と結びつけて論じる価値がある。
 - panasPositive / panasNegative（各 5-25）: 2026年9月より前。回答が低い側に偏っており、変動はほとんど情報を持たない。数値の細かい上下を根拠にした解釈はしないこと。
-3. **${month}月のまとめ** — どんな1ヶ月だったかを日記ベースで詳しくまとめる。仕事、人間関係、プライベートの活動、心境の変化、印象的なエピソードなど、振り返りとして読み応えのある内容にする。日記から「楽しかったこと・うれしかったこと」「嫌だったこと・しんどかったこと」「気にかかっていたこと・心配事」を拾い、見出しや箇条書きで別立てにはせず、出来事の流れの中に自然に織り込む（どれかが日記に見当たらなければ無理に書かない）。心配事のうち月末時点でまだ続いていそうなものは、まとめの終わりに一言触れて来月につなげる。${previousSummaries && previousSummaries.length > 0 ? "過去からの変化や成長にも触れる。" : ""}
+3. **${month}月のまとめ** — どんな1ヶ月だったかを日記ベースで詳しくまとめる。仕事、人間関係、プライベートの活動、心境の変化、印象的なエピソードなど、振り返りとして読み応えのある内容にする。日記から「楽しかったこと・うれしかったこと」「嫌だったこと・しんどかったこと」「気にかかっていたこと・心配事」を拾い、見出しや箇条書きで別立てにはせず、出来事の流れの中に自然に織り込む（どれかが日記に見当たらなければ無理に書かない）。心配事のうち月末時点でまだ続いていそうなものは、まとめの終わりに一言触れて来月につなげる。「心配ごと」の記録があれば、これも同じく別立てにせず織り込む：その月に何を心配していたか、検証済みのものは最悪の場合が実際に起きたか・予想と比べてどうだったか（書いたときの確率と結果のずれは、本人の気づきになるので具体的に）。未検証のものは結果を推測しない。${previousSummaries && previousSummaries.length > 0 ? "過去からの変化や成長にも触れる。" : ""}
 ${
   goals.length > 0
     ? `4. **目標の振り返り** — 下の「${month}月の目標」それぞれが、この1ヶ月の生活にどう表れていたかを日記・習慣・睡眠データから具体的に振り返る。仕事の評価のような採点はしない：「達成」「未達」「○割」といったラベルや点数、できなかったことを責める書き方は避け、取り組めた場面やうまくいった日、続けにくかった事情などを、本人の気づきになるように書く。データに表れていないことは推測で埋めず、「日記からは読み取れなかった」と添える程度にする。最後に、来月に向けて気楽に試せそうなことを一言添える。
@@ -147,7 +173,7 @@ ${goals.map((g) => `- ${g}`).join("\n")}
 `
     : ""
 }
-${buildDataBlock(sleepRecords, dailyLogs, naps)}
+${buildDataBlock(sleepRecords, dailyLogs, naps)}${worryBlock(worries)}
 
 ${TONE_INSTRUCTION}
 - ${goals.length > 0 ? "1000-1500字" : "800-1200字"}程度で、まとめパートは特に厚めに書く`;

@@ -17,15 +17,6 @@ import { NapIcon } from "@/components/log/nap-icon";
 import { clock, napLength, napMinutes } from "@/lib/naps";
 import type { Nap } from "@/lib/db/schema";
 import { timestampToTime } from "@/lib/sleep-utils";
-import {
-  AXES,
-  REFLECTION_LABEL,
-  REFLECTION_TABS,
-  explanatoryTotal,
-  hasReflection,
-  normalizeReflection,
-  type Reflection,
-} from "@/lib/reflection";
 import { clearEveningLog, clearMoodLog } from "@/actions/log-actions";
 import { ReviewTabs } from "@/components/layout/review-tabs";
 import { GoalsCard } from "@/components/log/monthly-goals";
@@ -221,8 +212,7 @@ async function DayView({ date, today }: { date: string; today: string }) {
   const stressEntries = stress ? Object.entries(stress).filter(([, v]) => v > 0) : [];
   const habits = HABITS.filter((h) => log?.[h.key]);
   const note = log?.note?.trim();
-  const reflected = hasReflection(log?.reflection);
-  const hasNight = hasMood || log?.panasPositive != null || stress != null || !!note || reflected;
+  const hasNight = hasMood || log?.panasPositive != null || stress != null || !!note;
 
   return (
     <div className="space-y-5">
@@ -388,8 +378,6 @@ async function DayView({ date, today }: { date: string; today: string }) {
         )}
       </section>
 
-      <ReflectionSection reflection={log?.reflection ?? null} />
-
       <PastSelves
         entries={[
           { label: "1ヶ月前", date: past1, note: log1?.note },
@@ -407,9 +395,9 @@ async function DayView({ date, today }: { date: string; today: string }) {
               action={clearMoodLog.bind(null, date)}
             />
           )}
-          {(stress != null || note || reflected) && (
+          {(stress != null || note) && (
             <ConfirmButton
-              label={reflected ? "ストレス・習慣・日記・楽観トレーニングを消す" : "ストレス・習慣・日記を消す"}
+              label="ストレス・習慣・日記を消す"
               confirmLabel="もう一度押すと消します"
               action={clearEveningLog.bind(null, date)}
             />
@@ -448,53 +436,6 @@ function NapsSection({ date, naps }: { date: string; naps: Nap[] }) {
           ))}
         </ul>
       )}
-    </section>
-  );
-}
-
-/** The night's 楽観トレーニング: each written tab with its scores, 5 being optimistic. */
-function ReflectionSection({ reflection }: { reflection: Reflection | null }) {
-  const r = normalizeReflection(reflection);
-  // Retired from the night check-in in 2026-12; past entries are still shown.
-  if (!r) return null;
-  return (
-    <section className="space-y-2">
-      <h2 className="text-sm font-bold">{REFLECTION_LABEL}</h2>
-      {REFLECTION_TABS.map(({ tab, label }) => {
-          const e = r[tab];
-          if (!e) return null;
-          const total = explanatoryTotal(e);
-          return (
-            <div key={tab} className="space-y-2 rounded-2xl bg-surface p-4">
-              <p className="text-[11px] text-text-muted">{label}</p>
-              <p className="whitespace-pre-wrap text-sm font-bold">{e.event || "（未記入）"}</p>
-              {e.cause && (
-                <p className="whitespace-pre-wrap text-sm">
-                  <span className="text-text-muted">理由：</span>
-                  {e.cause}
-                </p>
-              )}
-              <div className="grid grid-cols-4 gap-1 pt-1 text-center">
-                {AXES.map((a) => (
-                  <div key={a.axis}>
-                    <p className="text-[11px] text-text-muted">{a[tab][1]}</p>
-                    <p className="text-base font-bold tabular-nums">{e[a.axis] ?? "-"}</p>
-                  </div>
-                ))}
-                <div>
-                  <p className="text-[11px] text-text-muted">合計</p>
-                  <p className="text-base font-bold tabular-nums">{total ?? "-"}</p>
-                </div>
-              </div>
-              {tab === "bad" && r.bad?.alternative && (
-                <p className="whitespace-pre-wrap text-sm">
-                  <span className="text-text-muted">ほかの理由：</span>
-                  {r.bad.alternative}
-                </p>
-              )}
-            </div>
-          );
-        })}
     </section>
   );
 }
