@@ -223,7 +223,7 @@ function NightCard({
         <span className="flex-1 text-base font-bold">夜のチェックイン</span>
         <span className="text-xs text-text-muted">4時まで</span>
       </div>
-      <div className="grid grid-cols-4 gap-1.5">
+      <div className="grid grid-cols-3 gap-1.5">
         {NIGHT_STEPS.map((s) => (
           <Link
             key={s.step}

@@ -139,11 +139,14 @@ export function TrendsClient({
         />
       </Card>
 
-      <Card>
-        <OptimismChart
-          data={range.map((date) => ({ date, reflection: logMap.get(date)?.reflection ?? null }))}
-        />
-      </Card>
+      {/* 楽観トレーニングは 2026-12 に夜のチェックインから外した。記録のある期間だけ出す。 */}
+      {range.some((date) => logMap.get(date)?.reflection) && (
+        <Card>
+          <OptimismChart
+            data={range.map((date) => ({ date, reflection: logMap.get(date)?.reflection ?? null }))}
+          />
+        </Card>
+      )}
 
       <Card>
         <HeartRateChart

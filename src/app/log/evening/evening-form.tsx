@@ -126,7 +126,7 @@ export function DiaryForm({
     <div className="flex min-h-[calc(100dvh-8rem)] flex-col gap-3">
       <CheckinHeader
         backHref={nightStepHref("stress", date)}
-        total={4}
+        total={3}
         current={3}
         right={<SaveStatus state={saveState} />}
       />
@@ -190,7 +190,7 @@ export function DiaryForm({
           className="flex min-h-[48px] items-center gap-2 rounded-2xl bg-primary px-7 text-[15px] font-bold text-white transition-colors hover:bg-primary-hover disabled:opacity-60"
         >
           {finishing && <Spinner className="text-white" />}
-          次へ（楽観トレーニング）
+          おわる
         </button>
       </div>
     </div>

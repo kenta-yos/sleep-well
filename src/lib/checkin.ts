@@ -1,5 +1,4 @@
 import type { DailyLog } from "@/lib/db/schema";
-import { hasReflection, REFLECTION_LABEL } from "@/lib/reflection";
 
 export type CheckinWindow = "morning" | "night" | null;
 
@@ -10,14 +9,13 @@ export function checkinWindow(jstHour: number): CheckinWindow {
   return null;
 }
 
-export type NightStep = "mood" | "stress" | "diary" | "reflection";
+export type NightStep = "mood" | "stress" | "diary";
 
 /** `lines` is the label broken where the home card's narrow tiles should wrap it. */
 export const NIGHT_STEPS: { step: NightStep; label: string; lines: string[]; path: string }[] = [
   { step: "mood", label: "気分", lines: ["気分"], path: "/log/mood" },
   { step: "stress", label: "ストレス・習慣", lines: ["ストレス・", "習慣"], path: "/log/stress" },
   { step: "diary", label: "日記", lines: ["日記"], path: "/log/evening" },
-  { step: "reflection", label: REFLECTION_LABEL, lines: ["楽観", "トレーニング"], path: "/log/reflection" },
 ];
 
 /**
@@ -29,7 +27,6 @@ export function nightProgress(log: DailyLog | null): Record<NightStep, boolean> 
     mood: log?.tdmsVitality != null || log?.panasPositive != null,
     stress: log?.stressSources != null,
     diary: !!log?.note?.trim(),
-    reflection: hasReflection(log?.reflection ?? null),
   };
 }
 

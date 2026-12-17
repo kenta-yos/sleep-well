@@ -388,7 +388,7 @@ async function DayView({ date, today }: { date: string; today: string }) {
         )}
       </section>
 
-      <ReflectionSection date={date} reflection={log?.reflection ?? null} />
+      <ReflectionSection reflection={log?.reflection ?? null} />
 
       <PastSelves
         entries={[
@@ -453,18 +453,14 @@ function NapsSection({ date, naps }: { date: string; naps: Nap[] }) {
 }
 
 /** The night's 楽観トレーニング: each written tab with its scores, 5 being optimistic. */
-function ReflectionSection({ date, reflection }: { date: string; reflection: Reflection | null }) {
+function ReflectionSection({ reflection }: { reflection: Reflection | null }) {
   const r = normalizeReflection(reflection);
+  // Retired from the night check-in in 2026-12; past entries are still shown.
+  if (!r) return null;
   return (
     <section className="space-y-2">
-      <div className="flex items-center justify-between">
-        <h2 className="text-sm font-bold">{REFLECTION_LABEL}</h2>
-        <Link href={`/log/reflection?date=${date}&from=day`} className="text-xs text-primary">
-          {r ? "直す" : "書く"}
-        </Link>
-      </div>
-      {r ? (
-        REFLECTION_TABS.map(({ tab, label }) => {
+      <h2 className="text-sm font-bold">{REFLECTION_LABEL}</h2>
+      {REFLECTION_TABS.map(({ tab, label }) => {
           const e = r[tab];
           if (!e) return null;
           const total = explanatoryTotal(e);
@@ -498,10 +494,7 @@ function ReflectionSection({ date, reflection }: { date: string; reflection: Ref
               )}
             </div>
           );
-        })
-      ) : (
-        <p className="text-sm text-text-muted">まだ書かれていません</p>
-      )}
+        })}
     </section>
   );
 }
