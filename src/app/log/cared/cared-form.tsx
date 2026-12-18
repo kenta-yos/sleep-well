@@ -1,13 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { saveCared } from "@/actions/log-actions";
-import { CARED_EXAMPLES, CARED_HINTS, CARED_QUESTION, CARED_WHY } from "@/lib/cared";
+import { CARED_EXAMPLES, CARED_HINTS, CARED_QUESTION, CARED_WHY, joinCared, splitCared } from "@/lib/cared";
 import { Spinner } from "@/components/ui/spinner";
 import { Toast, useToast } from "@/components/ui/toast";
 
-/** Night check-in step 4: one line, or "nothing today". */
+/** Night check-in step 4: as many short items as come to mind, or "nothing today". */
 export function CaredForm({
   date,
   initial,
@@ -17,10 +17,29 @@ export function CaredForm({
   initial: string;
   doneHref: string;
 }) {
-  const [text, setText] = useState(initial);
+  const [items, setItems] = useState<string[]>(() => {
+    const list = splitCared(initial);
+    return list.length > 0 ? list : [""];
+  });
   const [saving, setSaving] = useState<"save" | "none" | null>(null);
+  const inputs = useRef<(HTMLInputElement | null)[]>([]);
   const router = useRouter();
   const { toast, showToast } = useToast();
+
+  const hasAny = items.some((s) => s.trim() !== "");
+
+  function update(i: number, v: string) {
+    setItems((prev) => prev.map((s, j) => (j === i ? v : s)));
+  }
+
+  function add() {
+    setItems((prev) => [...prev, ""]);
+    requestAnimationFrame(() => inputs.current[items.length]?.focus());
+  }
+
+  function remove(i: number) {
+    setItems((prev) => (prev.length === 1 ? [""] : prev.filter((_, j) => j !== i)));
+  }
 
   async function save(value: string, kind: "save" | "none") {
     setSaving(kind);
@@ -40,23 +59,51 @@ export function CaredForm({
 
       <div className="space-y-3">
         <h2 className="text-lg font-bold leading-relaxed">{CARED_QUESTION}</h2>
-        <div className="flex flex-wrap gap-1.5" aria-label="思い出すきっかけ">
-          {CARED_HINTS.map((h) => (
-            <span key={h} className="rounded-full border border-border px-2.5 py-1 text-xs text-text-muted">
-              {h}
-            </span>
-          ))}
-        </div>
+        <p className="whitespace-nowrap text-[13px] tracking-wide text-text-muted" aria-label="思い出すきっかけ">
+          {CARED_HINTS.join("・")}
+        </p>
         <p className="rounded-xl bg-surface p-3 text-[13px] leading-relaxed text-text-muted">{CARED_WHY}</p>
       </div>
 
-      <textarea
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        rows={3}
-        placeholder={CARED_EXAMPLES}
-        className="w-full resize-none rounded-2xl border border-border bg-surface p-4 text-base leading-relaxed text-text outline-none placeholder:text-text-muted/60 focus:border-primary"
-      />
+      <div className="space-y-2">
+        {items.map((v, i) => (
+          <div key={i} className="flex items-center gap-2">
+            <input
+              ref={(el) => {
+                inputs.current[i] = el;
+              }}
+              value={v}
+              onChange={(e) => update(i, e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+                  e.preventDefault();
+                  if (v.trim() !== "") add();
+                }
+              }}
+              enterKeyHint="next"
+              placeholder={CARED_EXAMPLES[i % CARED_EXAMPLES.length]}
+              className="min-w-0 flex-1 rounded-xl border border-border bg-surface px-4 py-3 text-base text-text outline-none placeholder:text-text-muted/60 focus:border-primary"
+            />
+            {items.length > 1 && (
+              <button
+                type="button"
+                onClick={() => remove(i)}
+                aria-label="この行を消す"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-lg text-text-muted hover:bg-surface-hover"
+              >
+                ×
+              </button>
+            )}
+          </div>
+        ))}
+        <button
+          type="button"
+          onClick={add}
+          className="w-full rounded-xl border border-dashed border-border py-2.5 text-sm text-text-muted hover:bg-surface-hover"
+        >
+          ＋ もう1つ
+        </button>
+      </div>
 
       <div className="flex gap-3">
         <button
@@ -70,8 +117,8 @@ export function CaredForm({
         </button>
         <button
           type="button"
-          onClick={() => save(text, "save")}
-          disabled={saving != null || text.trim() === ""}
+          onClick={() => save(joinCared(items), "save")}
+          disabled={saving != null || !hasAny}
           className="flex flex-[2] items-center justify-center gap-2 rounded-xl bg-primary py-3 font-medium text-white hover:bg-primary-hover disabled:opacity-40"
         >
           {saving === "save" && <Spinner className="text-white" />}

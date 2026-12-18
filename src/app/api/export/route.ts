@@ -4,6 +4,7 @@ import { sleepRecords, dailyLogs, worries, naps } from "@/lib/db/schema";
 import { clock, napLength, napMinutes } from "@/lib/naps";
 import { asc, gte, lte, and } from "drizzle-orm";
 import { WORRY_FIELDS, WORRIES_LABEL, comparedLabel } from "@/lib/worries";
+import { splitCared } from "@/lib/cared";
 import type { Worry } from "@/lib/db/schema";
 
 /** One worry written that day, with its outcome once checked. */
@@ -174,7 +175,7 @@ export async function GET(req: NextRequest) {
       if (tags.length > 0) lines.push(`行動: ${tags.join("・")}`);
 
       if (l.note) lines.push(`日記: ${l.note}`);
-      if (l.cared) lines.push(`大切にされたこと: ${l.cared}`);
+      if (l.cared) lines.push(`大切にされたこと: ${splitCared(l.cared).join(" / ")}`);
     }
 
     for (const w of worryMap.get(date) ?? []) lines.push(...worryLines(w));

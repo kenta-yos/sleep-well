@@ -16,7 +16,7 @@ import { deleteNap } from "@/actions/nap-actions";
 import { NapIcon } from "@/components/log/nap-icon";
 import { clock, napLength, napMinutes } from "@/lib/naps";
 import type { Nap } from "@/lib/db/schema";
-import { CARED_LABEL } from "@/lib/cared";
+import { CARED_LABEL, splitCared } from "@/lib/cared";
 import { timestampToTime } from "@/lib/sleep-utils";
 import { clearEveningLog, clearMoodLog } from "@/actions/log-actions";
 import { ReviewTabs } from "@/components/layout/review-tabs";
@@ -388,7 +388,14 @@ async function DayView({ date, today }: { date: string; today: string }) {
           </Link>
         </div>
         {cared ? (
-          <p className="whitespace-pre-wrap text-base leading-relaxed">{cared}</p>
+          <ul className="space-y-1.5">
+            {splitCared(cared).map((c, i) => (
+              <li key={i} className="flex gap-2 text-base leading-relaxed">
+                <span className="text-text-muted">・</span>
+                <span>{c}</span>
+              </li>
+            ))}
+          </ul>
         ) : (
           <p className="text-sm text-text-muted">{cared === "" ? "今日はなし" : "まだ書かれていません"}</p>
         )}
