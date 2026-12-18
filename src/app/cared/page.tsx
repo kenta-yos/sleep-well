@@ -6,14 +6,8 @@ import { ReviewTabs } from "@/components/layout/review-tabs";
 
 export const dynamic = "force-dynamic";
 
-/** One warm accent per card, in a fixed order, so neighbouring cards differ. */
-const ACCENTS = [
-  { bar: "bg-coral", dot: "text-coral" },
-  { bar: "bg-accent-yellow", dot: "text-accent-yellow" },
-  { bar: "bg-accent-green", dot: "text-accent-green" },
-  { bar: "bg-accent-purple", dot: "text-accent-purple" },
-  { bar: "bg-sky", dot: "text-sky" },
-];
+/** One heart colour per card, in a fixed order, so neighbouring cards differ. */
+const HEARTS = ["text-coral", "text-accent-yellow", "text-accent-green", "text-accent-purple", "text-sky"];
 
 /** Every 大切にされたこと so far, newest first, a month at a time. */
 export default async function CaredListPage() {
@@ -68,16 +62,13 @@ export default async function CaredListPage() {
               </Link>
               <ul className="space-y-2">
                 {e.items.map((c, i) => {
-                  const a = ACCENTS[n++ % ACCENTS.length];
+                  const heart = HEARTS[n++ % HEARTS.length];
                   return (
-                    <li key={i} className="flex overflow-hidden rounded-2xl bg-surface shadow-[0_1px_3px_rgba(30,35,51,0.06)]">
-                      <span aria-hidden className={`w-1.5 shrink-0 ${a.bar}`} />
-                      <div className="flex flex-1 gap-2.5 px-3.5 py-3">
-                        <span aria-hidden className={`pt-px text-sm ${a.dot}`}>
-                          ♥
-                        </span>
-                        <p className="whitespace-pre-wrap text-[15px] leading-relaxed">{c}</p>
-                      </div>
+                    <li key={i} className="flex gap-2.5 rounded-2xl bg-surface px-4 py-3">
+                      <span aria-hidden className={`pt-px text-sm ${heart}`}>
+                        ♥
+                      </span>
+                      <p className="whitespace-pre-wrap text-[15px] leading-relaxed">{c}</p>
                     </li>
                   );
                 })}
