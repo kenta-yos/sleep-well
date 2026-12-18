@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { saveCared } from "@/actions/log-actions";
 import { CARED_EXAMPLES, CARED_HINTS, CARED_QUESTION, CARED_WHY, joinCared, splitCared } from "@/lib/cared";
@@ -22,9 +22,18 @@ export function CaredForm({
     return list.length > 0 ? list : [""];
   });
   const [saving, setSaving] = useState<"save" | "none" | null>(null);
-  const inputs = useRef<(HTMLInputElement | null)[]>([]);
+  const inputs = useRef<(HTMLTextAreaElement | null)[]>([]);
   const router = useRouter();
   const { toast, showToast } = useToast();
+
+  // Grow each box to fit its text so a long item stays readable.
+  useLayoutEffect(() => {
+    for (const el of inputs.current) {
+      if (!el) continue;
+      el.style.height = "auto";
+      el.style.height = `${el.scrollHeight}px`;
+    }
+  }, [items]);
 
   const hasAny = items.some((s) => s.trim() !== "");
 
@@ -67,29 +76,23 @@ export function CaredForm({
 
       <div className="space-y-2">
         {items.map((v, i) => (
-          <div key={i} className="flex items-center gap-2">
-            <input
+          <div key={i} className="flex items-start gap-2">
+            <textarea
               ref={(el) => {
                 inputs.current[i] = el;
               }}
               value={v}
               onChange={(e) => update(i, e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.nativeEvent.isComposing) {
-                  e.preventDefault();
-                  if (v.trim() !== "") add();
-                }
-              }}
-              enterKeyHint="next"
+              rows={1}
               placeholder={CARED_EXAMPLES[i % CARED_EXAMPLES.length]}
-              className="min-w-0 flex-1 rounded-xl border border-border bg-surface px-4 py-3 text-base text-text outline-none placeholder:text-text-muted/60 focus:border-primary"
+              className="min-w-0 flex-1 resize-none overflow-hidden rounded-xl border border-border bg-surface px-4 py-3 text-base leading-relaxed text-text outline-none placeholder:text-text-muted/60 focus:border-primary"
             />
             {items.length > 1 && (
               <button
                 type="button"
                 onClick={() => remove(i)}
                 aria-label="この行を消す"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-lg text-text-muted hover:bg-surface-hover"
+                className="mt-1.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-lg text-text-muted hover:bg-surface-hover"
               >
                 ×
               </button>

@@ -392,7 +392,7 @@ async function DayView({ date, today }: { date: string; today: string }) {
             {splitCared(cared).map((c, i) => (
               <li key={i} className="flex gap-2 text-base leading-relaxed">
                 <span className="text-text-muted">・</span>
-                <span>{c}</span>
+                <span className="whitespace-pre-wrap">{c}</span>
               </li>
             ))}
           </ul>

@@ -11,10 +11,25 @@ export const CARED_WHY =
   "断られたことは強く残るのに、来てくれた人や声をかけてくれた人はすぐ忘れてしまう。忘れやすいほうを毎日拾って、「自分を大事にしてくれる人はちゃんといる」という材料を貯めていくための記録。";
 export const CARED_EXAMPLES = ["例）店長から技のコツ", "例）はやとくんから連絡", "例）みんなと長もので笑った"];
 
-/** Several items live in one text column, one per line. */
+/**
+ * Several items live in one text column as a JSON array of strings, so an
+ * item may itself span lines. Entries saved before 2026-12-19 are one item
+ * per line; those still read correctly.
+ */
 export function splitCared(cared: string | null | undefined): string[] {
-  return (cared ?? "").split("\n").map((s) => s.trim()).filter(Boolean);
+  const s = (cared ?? "").trim();
+  if (!s) return [];
+  if (s.startsWith("[")) {
+    try {
+      const list: unknown = JSON.parse(s);
+      if (Array.isArray(list)) return list.map((x) => String(x).trim()).filter(Boolean);
+    } catch {
+      // not JSON: fall through to the old one-per-line format
+    }
+  }
+  return s.split("\n").map((x) => x.trim()).filter(Boolean);
 }
 export function joinCared(items: string[]): string {
-  return items.map((s) => s.trim()).filter(Boolean).join("\n");
+  const list = items.map((x) => x.trim()).filter(Boolean);
+  return list.length > 0 ? JSON.stringify(list) : "";
 }
