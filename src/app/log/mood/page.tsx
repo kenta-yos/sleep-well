@@ -16,7 +16,7 @@ export default async function MoodPage({
 
   return (
     <div className="space-y-4">
-      <CheckinHeader closeHref="/" total={3} current={1} right="気分" />
+      <CheckinHeader closeHref="/" total={4} current={1} right="気分" />
       <MoodForm
         key={date}
         date={date}

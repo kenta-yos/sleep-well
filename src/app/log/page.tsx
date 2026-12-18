@@ -16,6 +16,7 @@ import { deleteNap } from "@/actions/nap-actions";
 import { NapIcon } from "@/components/log/nap-icon";
 import { clock, napLength, napMinutes } from "@/lib/naps";
 import type { Nap } from "@/lib/db/schema";
+import { CARED_LABEL } from "@/lib/cared";
 import { timestampToTime } from "@/lib/sleep-utils";
 import { clearEveningLog, clearMoodLog } from "@/actions/log-actions";
 import { ReviewTabs } from "@/components/layout/review-tabs";
@@ -212,7 +213,8 @@ async function DayView({ date, today }: { date: string; today: string }) {
   const stressEntries = stress ? Object.entries(stress).filter(([, v]) => v > 0) : [];
   const habits = HABITS.filter((h) => log?.[h.key]);
   const note = log?.note?.trim();
-  const hasNight = hasMood || log?.panasPositive != null || stress != null || !!note;
+  const cared = log?.cared ?? null;
+  const hasNight = hasMood || log?.panasPositive != null || stress != null || !!note || cared != null;
 
   return (
     <div className="space-y-5">
@@ -378,6 +380,20 @@ async function DayView({ date, today }: { date: string; today: string }) {
         )}
       </section>
 
+      <section className="space-y-2">
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-bold">{CARED_LABEL}</h2>
+          <Link href={`/log/cared?date=${date}&from=day`} className="text-xs text-primary">
+            {cared ? "直す" : "書く"}
+          </Link>
+        </div>
+        {cared ? (
+          <p className="whitespace-pre-wrap text-base leading-relaxed">{cared}</p>
+        ) : (
+          <p className="text-sm text-text-muted">{cared === "" ? "今日はなし" : "まだ書かれていません"}</p>
+        )}
+      </section>
+
       <PastSelves
         entries={[
           { label: "1ヶ月前", date: past1, note: log1?.note },
@@ -395,9 +411,9 @@ async function DayView({ date, today }: { date: string; today: string }) {
               action={clearMoodLog.bind(null, date)}
             />
           )}
-          {(stress != null || note) && (
+          {(stress != null || note || cared != null) && (
             <ConfirmButton
-              label="ストレス・習慣・日記を消す"
+              label={cared != null ? "ストレス・習慣・日記・大切にされたことを消す" : "ストレス・習慣・日記を消す"}
               confirmLabel="もう一度押すと消します"
               action={clearEveningLog.bind(null, date)}
             />

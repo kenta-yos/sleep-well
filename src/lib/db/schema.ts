@@ -56,6 +56,9 @@ export const dailyLogs = pgTable(
     panasAnswers: json("panas_answers"),
     panasPositive: integer("panas_positive"),
     panasNegative: integer("panas_negative"),
+    // ポジティブ・データ・ログ（2026-12〜）。src/lib/cared.ts を参照。
+    // null はまだ答えていない、空文字は「今日はなし」。
+    cared: text("cared"),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow(),
   },

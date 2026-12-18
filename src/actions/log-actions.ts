@@ -50,6 +50,18 @@ export async function saveDiary(date: string, note: string) {
   return { ok: true };
 }
 
+/** Night check-in step 4. "" records "nothing today". */
+export async function saveCared(date: string, cared: string) {
+  await db
+    .insert(dailyLogs)
+    .values({ date, cared: cared.trim() })
+    .onConflictDoUpdate({
+      target: dailyLogs.date,
+      set: { cared: sql`excluded.cared`, updatedAt: sql`now()` },
+    });
+  return { ok: true };
+}
+
 export async function saveMoodLog(
   date: string,
   data: {
@@ -107,6 +119,7 @@ export async function clearEveningLog(date: string) {
       reading: false,
       lateMeal: false,
       note: null,
+      cared: null,
       updatedAt: new Date(),
     })
     .where(eq(dailyLogs.date, date));

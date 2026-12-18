@@ -210,6 +210,15 @@ export async function getWorriesInRange(from: string, to: string) {
     .orderBy(worries.writtenOn, worries.id);
 }
 
+/** 大切にされたこと, newest first. "Nothing today" answers are left out. */
+export async function getCaredEntries() {
+  return db
+    .select({ date: dailyLogs.date, cared: dailyLogs.cared })
+    .from(dailyLogs)
+    .where(sql`coalesce(${dailyLogs.cared}, '') <> ''`)
+    .orderBy(desc(dailyLogs.date));
+}
+
 // むかしのつぶやき: newest first. A few hundred rows, so the page filters them itself.
 export async function getArchivePosts() {
   return db

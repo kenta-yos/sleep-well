@@ -1,4 +1,5 @@
 import type { DailyLog } from "@/lib/db/schema";
+import { CARED_LABEL } from "@/lib/cared";
 
 export type CheckinWindow = "morning" | "night" | null;
 
@@ -9,13 +10,14 @@ export function checkinWindow(jstHour: number): CheckinWindow {
   return null;
 }
 
-export type NightStep = "mood" | "stress" | "diary";
+export type NightStep = "mood" | "stress" | "diary" | "cared";
 
 /** `lines` is the label broken where the home card's narrow tiles should wrap it. */
 export const NIGHT_STEPS: { step: NightStep; label: string; lines: string[]; path: string }[] = [
   { step: "mood", label: "気分", lines: ["気分"], path: "/log/mood" },
   { step: "stress", label: "ストレス・習慣", lines: ["ストレス・", "習慣"], path: "/log/stress" },
   { step: "diary", label: "日記", lines: ["日記"], path: "/log/evening" },
+  { step: "cared", label: CARED_LABEL, lines: ["大切に", "されたこと"], path: "/log/cared" },
 ];
 
 /**
@@ -27,6 +29,8 @@ export function nightProgress(log: DailyLog | null): Record<NightStep, boolean> 
     mood: log?.tdmsVitality != null || log?.panasPositive != null,
     stress: log?.stressSources != null,
     diary: !!log?.note?.trim(),
+    // "" is a real answer: nothing today.
+    cared: log?.cared != null,
   };
 }
 

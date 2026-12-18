@@ -174,6 +174,7 @@ export async function GET(req: NextRequest) {
       if (tags.length > 0) lines.push(`行動: ${tags.join("・")}`);
 
       if (l.note) lines.push(`日記: ${l.note}`);
+      if (l.cared) lines.push(`大切にされたこと: ${l.cared}`);
     }
 
     for (const w of worryMap.get(date) ?? []) lines.push(...worryLines(w));

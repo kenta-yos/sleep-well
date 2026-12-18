@@ -19,7 +19,7 @@ export default async function StressPage({
     <div className="space-y-4">
       <CheckinHeader
         backHref={nightStepHref("mood", date)}
-        total={3}
+        total={4}
         current={2}
         right="ストレス・習慣"
       />
