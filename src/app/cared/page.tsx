@@ -3,14 +3,16 @@ import { getCaredEntries } from "@/lib/db/queries";
 import { formatDateJP } from "@/lib/date-utils";
 import { CARED_LABEL, CARED_WHY, splitCared } from "@/lib/cared";
 import { ReviewTabs } from "@/components/layout/review-tabs";
+import { MonthPicker } from "./month-picker";
 
 export const dynamic = "force-dynamic";
 
 /** One heart colour per card, in a fixed order, so neighbouring cards differ. */
 const HEARTS = ["text-coral", "text-accent-yellow", "text-accent-green", "text-accent-purple", "text-sky"];
 
-/** Every 大切にされたこと so far, newest first, a month at a time. */
-export default async function CaredListPage() {
+/** The running total, then one chosen month: a day per fold, newest day open. */
+export default async function CaredListPage({ searchParams }: { searchParams: Promise<{ month?: string }> }) {
+  const { month } = await searchParams;
   const entries = await getCaredEntries();
   const months = new Map<string, { date: string; items: string[] }[]>();
   let total = 0;
@@ -20,6 +22,13 @@ export default async function CaredListPage() {
     total += items.length;
     months.set(m, [...(months.get(m) ?? []), { date: e.date, items }]);
   }
+
+  const monthList = [...months].map(([key, list]) => ({
+    key,
+    count: list.reduce((sum, e) => sum + e.items.length, 0),
+  }));
+  const shown = month && months.has(month) ? month : monthList[0]?.key;
+  const days = shown ? (months.get(shown) ?? []) : [];
 
   let n = 0;
 
@@ -44,23 +53,21 @@ export default async function CaredListPage() {
         <p className="mt-3 text-[12.5px] leading-relaxed text-coral-text/80">{CARED_WHY}</p>
       </section>
 
-      {[...months].map(([m, list]) => (
-        <section key={m} className="space-y-4">
-          <h2 className="flex items-baseline gap-2 text-base font-bold">
-            {Number(m.slice(0, 4))}年{Number(m.slice(5, 7))}月
-            <span className="text-xs font-normal text-text-muted">
-              {list.reduce((sum, e) => sum + e.items.length, 0)}件
-            </span>
-          </h2>
+      {shown && (
+        <section className="space-y-3">
+          <MonthPicker months={monthList} value={shown} />
 
-          {list.map((e) => (
-            <div key={e.date} className="space-y-2">
-              <Link href={`/log?date=${e.date}`} className="flex items-center gap-2 text-xs text-text-muted">
-                <span className="font-bold text-text">{formatDateJP(e.date)}</span>
-                <span>{e.items.length}件</span>
+          {days.map((e, d) => (
+            <details key={e.date} open={d === 0} className="group">
+              <summary className="flex cursor-pointer list-none items-center gap-2 py-1.5 text-sm [&::-webkit-details-marker]:hidden">
+                <span className="font-bold">{formatDateJP(e.date)}</span>
+                <span className="text-xs text-text-muted">{e.items.length}件</span>
                 <span className="h-px flex-1 bg-border" />
-              </Link>
-              <ul className="space-y-2">
+                <span aria-hidden className="text-xs text-text-muted transition-transform group-open:rotate-180">
+                  ▼
+                </span>
+              </summary>
+              <ul className="mt-1.5 space-y-2 pb-2">
                 {e.items.map((c, i) => {
                   const heart = HEARTS[n++ % HEARTS.length];
                   return (
@@ -73,10 +80,13 @@ export default async function CaredListPage() {
                   );
                 })}
               </ul>
-            </div>
+              <Link href={`/log?date=${e.date}`} className="block pb-2 text-right text-xs text-primary">
+                この日のページへ
+              </Link>
+            </details>
           ))}
         </section>
-      ))}
+      )}
     </div>
   );
 }
