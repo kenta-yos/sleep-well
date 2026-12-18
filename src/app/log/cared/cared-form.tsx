@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { saveCared } from "@/actions/log-actions";
-import { CARED_EXAMPLES, CARED_QUESTION, CARED_WHY } from "@/lib/cared";
+import { CARED_EXAMPLES, CARED_HINTS, CARED_QUESTION, CARED_WHY } from "@/lib/cared";
 import { Spinner } from "@/components/ui/spinner";
 import { Toast, useToast } from "@/components/ui/toast";
 
@@ -40,6 +40,13 @@ export function CaredForm({
 
       <div className="space-y-3">
         <h2 className="text-lg font-bold leading-relaxed">{CARED_QUESTION}</h2>
+        <div className="flex flex-wrap gap-1.5" aria-label="思い出すきっかけ">
+          {CARED_HINTS.map((h) => (
+            <span key={h} className="rounded-full border border-border px-2.5 py-1 text-xs text-text-muted">
+              {h}
+            </span>
+          ))}
+        </div>
         <p className="rounded-xl bg-surface p-3 text-[13px] leading-relaxed text-text-muted">{CARED_WHY}</p>
       </div>
 
