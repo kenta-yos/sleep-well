@@ -3,7 +3,14 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { saveCared } from "@/actions/log-actions";
-import { CARED_EXAMPLES, CARED_HINTS, CARED_QUESTION, CARED_WHY, joinCared, splitCared } from "@/lib/cared";
+import {
+  CARED_EXAMPLES,
+  CARED_HINTS,
+  CARED_QUESTION,
+  CARED_WHY,
+  joinCared,
+  splitCared,
+} from "@/lib/cared";
 import { Spinner } from "@/components/ui/spinner";
 import { Toast, useToast } from "@/components/ui/toast";
 
@@ -12,14 +19,20 @@ export function CaredForm({
   date,
   initial,
   doneHref,
+  quick = false,
+  startBlank = false,
 }: {
   date: string;
   initial: string;
   doneHref: string;
+  /** Added from home during the day: start on a fresh row, no "nothing today". */
+  quick?: boolean;
+  /** Open on an empty row after what is already there (written earlier in the day). */
+  startBlank?: boolean;
 }) {
   const [items, setItems] = useState<string[]>(() => {
     const list = splitCared(initial);
-    return list.length > 0 ? list : [""];
+    return quick || startBlank || list.length === 0 ? [...list, ""] : list;
   });
   const [saving, setSaving] = useState<"save" | "none" | null>(null);
   const inputs = useRef<(HTMLTextAreaElement | null)[]>([]);
@@ -47,7 +60,9 @@ export function CaredForm({
   }
 
   function remove(i: number) {
-    setItems((prev) => (prev.length === 1 ? [""] : prev.filter((_, j) => j !== i)));
+    setItems((prev) =>
+      prev.length === 1 ? [""] : prev.filter((_, j) => j !== i),
+    );
   }
 
   async function save(value: string, kind: "save" | "none") {
@@ -68,10 +83,15 @@ export function CaredForm({
 
       <div className="space-y-3">
         <h2 className="text-lg font-bold leading-relaxed">{CARED_QUESTION}</h2>
-        <p className="whitespace-nowrap text-[13px] tracking-wide text-text-muted" aria-label="思い出すきっかけ">
+        <p
+          className="whitespace-nowrap text-[13px] tracking-wide text-text-muted"
+          aria-label="思い出すきっかけ"
+        >
           {CARED_HINTS.join("・")}
         </p>
-        <p className="rounded-xl bg-surface p-3 text-[13px] leading-relaxed text-text-muted">{CARED_WHY}</p>
+        <p className="rounded-xl bg-surface p-3 text-[13px] leading-relaxed text-text-muted">
+          {CARED_WHY}
+        </p>
       </div>
 
       <div className="space-y-2">
@@ -109,15 +129,17 @@ export function CaredForm({
       </div>
 
       <div className="flex gap-3">
-        <button
-          type="button"
-          onClick={() => save("", "none")}
-          disabled={saving != null}
-          className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-border bg-surface py-3 text-sm font-medium text-text-muted hover:bg-surface-hover disabled:opacity-60"
-        >
-          {saving === "none" && <Spinner />}
-          今日はなし
-        </button>
+        {!quick && (
+          <button
+            type="button"
+            onClick={() => save("", "none")}
+            disabled={saving != null}
+            className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-border bg-surface py-3 text-sm font-medium text-text-muted hover:bg-surface-hover disabled:opacity-60"
+          >
+            {saving === "none" && <Spinner />}
+            今日はなし
+          </button>
+        )}
         <button
           type="button"
           onClick={() => save(joinCared(items), "save")}

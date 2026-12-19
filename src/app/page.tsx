@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CARED_LABEL, splitCared } from "@/lib/cared";
 import {
   getEffectiveToday,
   getJSTHour,
@@ -159,6 +160,7 @@ export default async function HomePage() {
       <TodayCard date={today} sleep={sleep} log={log} />
 
       <NapsRow date={today} naps={todayNaps} />
+      <CaredRow date={today} count={splitCared(log?.cared).length} />
 
       {!morningDone && window !== "morning" && (
         <Link
@@ -373,6 +375,24 @@ function NapsRow({ date, naps }: { date: string; naps: Nap[] }) {
         )}
       </span>
       <span className="text-sm text-primary">{naps.length === 0 ? "記録する" : "追加"}</span>
+    </Link>
+  );
+}
+
+function CaredRow({ date, count }: { date: string; count: number }) {
+  return (
+    <Link
+      href={`/log/cared?date=${date}&from=home`}
+      className="flex min-h-[52px] items-center gap-3 rounded-xl border border-dashed border-border px-4 py-2.5 hover:bg-surface"
+    >
+      <span aria-hidden className="w-5 shrink-0 text-center text-coral">
+        ♥
+      </span>
+      <span className="min-w-0 flex-1 text-sm">
+        <span className={count === 0 ? "text-text-muted" : ""}>{CARED_LABEL}</span>
+        {count > 0 && <span className="ml-2 text-xs text-text-muted">今日 {count}件</span>}
+      </span>
+      <span className="text-sm text-primary">{count === 0 ? "書く" : "追加"}</span>
     </Link>
   );
 }
