@@ -17,7 +17,6 @@ import {
   getNapsByDate,
 } from "@/lib/db/queries";
 import { NapIcon } from "@/components/log/nap-icon";
-import { clock, napLength, napMinutes } from "@/lib/naps";
 import { shortDate } from "@/lib/worries";
 import { timestampToTime } from "@/lib/sleep-utils";
 import {
@@ -29,7 +28,7 @@ import {
 } from "@/lib/checkin";
 import { SleepStageBar } from "@/components/wizard/sleep-stage-bar";
 import { GoalsCard, GoalsEditor } from "@/components/log/monthly-goals";
-import type { DailyLog, Nap, SleepRecord, Worry } from "@/lib/db/schema";
+import type { DailyLog, SleepRecord, Worry } from "@/lib/db/schema";
 
 function monthsAgo(date: string, months: number): string {
   const [y, m, d] = date.split("-").map(Number);
@@ -136,16 +135,16 @@ export default async function HomePage() {
         </Link>
       </div>
 
-      {showMorning && <MorningCard date={today} />}
-      {showNight && <NightCard date={today} progress={night} />}
-      {dueWorries.length > 0 && <DueWorriesCard worries={dueWorries} />}
-
       <GoalsCard
         key={thisMonth}
         month={thisMonth}
         label={`${monthLabel(thisMonth)}の目標`}
         initialGoals={goals}
       />
+
+      {showMorning && <MorningCard date={today} />}
+      {showNight && <NightCard date={today} progress={night} />}
+      {dueWorries.length > 0 && <DueWorriesCard worries={dueWorries} />}
 
       {nextMonth && (
         <div className="rounded-2xl border border-border bg-surface p-4">
@@ -159,8 +158,10 @@ export default async function HomePage() {
 
       <TodayCard date={today} sleep={sleep} log={log} />
 
-      <NapsRow date={today} naps={todayNaps} />
-      <CaredRow date={today} count={splitCared(log?.cared).length} />
+      <div className="grid grid-cols-2 gap-2">
+        <NapsButton date={today} count={todayNaps.length} />
+        <CaredButton date={today} count={splitCared(log?.cared).length} />
+      </div>
 
       {!morningDone && window !== "morning" && (
         <Link
@@ -355,45 +356,67 @@ function TodayCard({
 }
 
 /** Today's naps, and the way in to log one right after waking. */
-function NapsRow({ date, naps }: { date: string; naps: Nap[] }) {
+/** Small add-buttons for things written any time of day; details live on the day page. */
+function QuickAdd({
+  href,
+  icon,
+  label,
+  count,
+  unit,
+}: {
+  href: string;
+  icon: React.ReactNode;
+  label: string;
+  count: number;
+  unit: string;
+}) {
   return (
     <Link
-      href={`/log/nap?date=${date}&from=home`}
-      className="flex min-h-[52px] items-center gap-3 rounded-xl border border-dashed border-border px-4 py-2.5 hover:bg-surface"
+      href={href}
+      className="flex min-h-[52px] items-center gap-2 rounded-xl border border-border bg-surface pl-3 pr-2.5 py-2 hover:bg-surface-hover"
     >
-      <NapIcon className="h-5 w-5 shrink-0 text-accent-yellow" />
-      <span className="min-w-0 flex-1 text-sm">
-        {naps.length === 0 ? (
-          <span className="text-text-muted">仮眠・昼寝</span>
-        ) : (
-          naps.map((n) => (
-            <span key={n.id} className="block tabular-nums">
-              {clock(n.startMinute)}〜{clock(n.endMinute)}
-              <span className="ml-2 text-xs text-text-muted">{napLength(napMinutes(n.startMinute, n.endMinute))}</span>
-            </span>
-          ))
+      {icon}
+      <span className="min-w-0 flex-1">
+        <span className="block whitespace-nowrap text-[13px]">{label}</span>
+        {count > 0 && (
+          <span className="block text-[11px] text-text-muted">
+            今日 {count}
+            {unit}
+          </span>
         )}
       </span>
-      <span className="text-sm text-primary">{naps.length === 0 ? "記録する" : "追加"}</span>
+      <span aria-hidden className="shrink-0 pl-1 text-lg leading-none text-primary">
+        ＋
+      </span>
     </Link>
   );
 }
 
-function CaredRow({ date, count }: { date: string; count: number }) {
+function NapsButton({ date, count }: { date: string; count: number }) {
   return (
-    <Link
+    <QuickAdd
+      href={`/log/nap?date=${date}&from=home`}
+      icon={<NapIcon className="h-[18px] w-[18px] shrink-0 text-accent-yellow" />}
+      label="仮眠・昼寝"
+      count={count}
+      unit="回"
+    />
+  );
+}
+
+function CaredButton({ date, count }: { date: string; count: number }) {
+  return (
+    <QuickAdd
       href={`/log/cared?date=${date}&from=home`}
-      className="flex min-h-[52px] items-center gap-3 rounded-xl border border-dashed border-border px-4 py-2.5 hover:bg-surface"
-    >
-      <span aria-hidden className="w-5 shrink-0 text-center text-coral">
-        ♥
-      </span>
-      <span className="min-w-0 flex-1 text-sm">
-        <span className={count === 0 ? "text-text-muted" : ""}>{CARED_LABEL}</span>
-        {count > 0 && <span className="ml-2 text-xs text-text-muted">今日 {count}件</span>}
-      </span>
-      <span className="text-sm text-primary">{count === 0 ? "書く" : "追加"}</span>
-    </Link>
+      icon={
+        <span aria-hidden className="w-[18px] shrink-0 text-center text-coral">
+          ♥
+        </span>
+      }
+      label={CARED_LABEL}
+      count={count}
+      unit="件"
+    />
   );
 }
 
