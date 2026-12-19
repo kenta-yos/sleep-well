@@ -123,29 +123,30 @@ export function GoalsCard({
   }
 
   if (!editing) {
-    // Read-only by default: a numbered list, so it is clear how many goals there are.
-    // The whole block is the edit target: small text links were too hard to hit.
+    // Read-only: a numbered list, so it is clear how many goals there are.
     return (
-      <button
-        type="button"
-        onClick={() => setEditing(true)}
-        className="-mx-2 block w-[calc(100%+1rem)] rounded-xl px-2 py-1.5 text-left hover:bg-surface"
-      >
-        <span className="flex items-center justify-between">
+      <div className="!mb-2.5">
+        <div className="flex items-center justify-between">
           <span className="text-xs text-text-muted">🎯 {label}</span>
-          <span className="text-[11px] text-text-muted">タップで編集</span>
-        </span>
-        <ol className="mt-1.5 space-y-1.5">
+          <button
+            type="button"
+            onClick={() => setEditing(true)}
+            className="-my-2 -mr-2 rounded-lg px-2 py-2 text-xs text-primary hover:bg-surface"
+          >
+            編集
+          </button>
+        </div>
+        <ol className="mt-1 space-y-1">
           {shown.map((g, i) => (
-            <li key={i} className="flex gap-2.5 text-[15px] leading-relaxed text-text">
-              <span className="mt-[3px] flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary-soft text-[11px] font-bold tabular-nums text-primary">
+            <li key={i} className="flex gap-2 text-[13px] leading-relaxed text-text">
+              <span className="mt-[3px] flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-primary-soft text-[10px] font-bold tabular-nums text-primary">
                 {i + 1}
               </span>
               <span className="min-w-0">{g}</span>
             </li>
           ))}
         </ol>
-      </button>
+      </div>
     );
   }
 
